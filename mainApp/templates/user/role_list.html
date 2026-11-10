@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% block content %}
+<main>
+  <div class="container-fluid px-4">
+    <h1 class="mt-4">Manajementu Role &amp; Hak Akses</h1>
+
+    <ol class="breadcrumb mb-4">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}">Dashboard</a></li>
+      <li class="breadcrumb-item active">Role</li>
+    </ol>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert {% if 'error' in message.tags %}alert-danger{% elif 'warning' in message.tags %}alert-warning{% elif 'success' in message.tags %}alert-success{% else %}alert-info{% endif %} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Taka"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="card mb-4 shadow-sm border-0">
+      <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between align-items-center">
+        <div><i class="fas fa-shield-alt me-1"></i> Lista Role &amp; Permissaun Sistema</div>
+        <button type="button" class="btn btn-primary btn-sm fw-bold"
+                data-bs-toggle="modal" data-bs-target="#addRoleModal">
+          <i class="fas fa-plus-circle me-1"></i> Aumenta Role
+        </button>
+      </div>
+
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered table-striped align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th style="width:20%;">Naran Role</th>
+                <th>Permissaun (Level Assesu)</th>
+                <th class="text-center" style="width:120px;">Aksaun</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for role in roles %}
+                <tr>
+                  <td><strong>{{ role.name }}</strong></td>
+                  <td>
+                    {% for perm in role.permissions.all %}
+                      <span class="badge bg-secondary mb-1">{{ perm.name }}</span>
+                    {% empty %}
+                      <span class="text-muted fst-italic">Role ida-ne'e seidauk iha permissaun.</span>
+                    {% endfor %}
+                  </td>
+                  <td class="text-center">
+                    <div class="d-flex justify-content-center gap-1">
+                      <button type="button" class="btn btn-sm btn-warning"
+                              data-bs-toggle="modal"
+                              data-bs-target="#editRoleModal{{ role.id }}"
+                              title="Edit Role" aria-label="Edit {{ role.name }}">
+                        <i class="fas fa-edit text-white"></i>
+                      </button>
+                      <button type="button" class="btn btn-sm btn-danger js-delete-role"
+                              data-delete-url="{% url 'role_delete' role.id %}"
+                              data-role-name="{{ role.name }}"
+                              title="Hamoos Role" aria-label="Hamoos {{ role.name }}">
+                        <i class="fas fa-trash-alt"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="3" class="text-center text-muted">Seidauk iha role.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+{# Modal edit tau iha liur tabela atu evita HTML estrutura sala #}
+{% for role in roles %}
+<div class="modal fade" id="editRoleModal{{ role.id }}" tabindex="-1"
+     aria-labelledby="editRoleModalLabel{{ role.id }}" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:20px;">
+      <form action="{% url 'role_edit' role.id %}" method="post">
+        {% csrf_token %}
+        <div class="modal-header bg-dark text-white"
+             style="border-top-left-radius:20px;border-top-right-radius:20px;">
+          <h5 class="modal-title fw-bold" id="editRoleModalLabel{{ role.id }}">
+            <i class="fas fa-user-shield me-1"></i> Edit Role: {{ role.name }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white"
+                  data-bs-dismiss="modal" aria-label="Taka"></button>
+        </div>
+
+        <div class="modal-body text-start p-4">
+          <div class="mb-3">
+            <label class="form-label fw-bold" for="role_name_edit_{{ role.id }}">Naran Role</label>
+            <input type="text" class="form-control" id="role_name_edit_{{ role.id }}"
+                   name="role_name" value="{{ role.name }}" maxlength="150" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Muda level asesu (Permissaun)</label>
+            <div class="card p-3 border shadow-sm bg-light"
+                 style="max-height:300px;overflow-y:auto;border-radius:12px;">
+              <div class="row">
+                {% for p in permissions %}
+                  <div class="col-md-6 mb-2">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox"
+                             name="permissions" value="{{ p.id }}"
+                             id="edit_perm_{{ role.id }}_{{ p.id }}"
+                             {% if p in role.permissions.all %}checked{% endif %}>
+                      <label class="form-check-label text-dark"
+                             for="edit_perm_{{ role.id }}_{{ p.id }}">
+                        {{ p.name }} <small class="text-muted">({{ p.codename }})</small>
+                      </label>
+                    </div>
+                  </div>
+                {% empty %}
+                  <div class="col-12 text-muted">La iha permissaun disponivel.</div>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="form-text">Hili de'it permissaun ne'ebé role ida-ne'e presiza.</div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light"
+             style="border-bottom-left-radius:20px;border-bottom-right-radius:20px;">
+          <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Kansela</button>
+          <button type="submit" class="btn btn-primary px-4 fw-bold">Rai dadus</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- Modal aumenta role -->
+<div class="modal fade" id="addRoleModal" tabindex="-1"
+     aria-labelledby="addRoleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:20px;">
+      <form method="post" action="">
+        {% csrf_token %}
+        <div class="modal-header bg-dark text-white"
+             style="border-top-left-radius:20px;border-top-right-radius:20px;">
+          <h5 class="modal-title fw-bold" id="addRoleModalLabel">
+            <i class="fas fa-shield-alt me-1"></i> Kria Role Foun &amp; Atur Permissaun
+          </h5>
+          <button type="button" class="btn-close btn-close-white"
+                  data-bs-dismiss="modal" aria-label="Taka"></button>
+        </div>
+
+        <div class="modal-body text-start p-4">
+          <div class="mb-3">
+            <label class="form-label fw-bold" for="role_name_new">Naran Role (Grupu)</label>
+            <input type="text" class="form-control" id="role_name_new"
+                   name="role_name" maxlength="150"
+                   placeholder="Ezemplu: Kasir, Staf Gudang, Admin" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Hili level asesu (Permissaun)</label>
+            <div class="card p-3 border shadow-sm bg-light"
+                 style="max-height:300px;overflow-y:auto;border-radius:12px;">
+              <div class="row">
+                {% for p in permissions %}
+                  <div class="col-md-6 mb-2">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox"
+                             name="permissions" value="{{ p.id }}"
+                             id="new_perm_{{ p.id }}">
+                      <label class="form-check-label text-dark" for="new_perm_{{ p.id }}">
+                        {{ p.name }} <small class="text-muted">({{ p.codename }})</small>
+                      </label>
+                    </div>
+                  </div>
+                {% empty %}
+                  <div class="col-12 text-muted">La iha permissaun disponivel.</div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light"
+             style="border-bottom-left-radius:20px;border-bottom-right-radius:20px;">
+          <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Kansela</button>
+          <button type="submit" class="btn btn-primary px-4 fw-bold">Rai Role</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal konfirmasaun hamoos role: uza POST -->
+<div class="modal fade" id="deleteRoleModal" tabindex="-1"
+     aria-labelledby="deleteRoleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg"
+         style="border-radius:24px;background:#fff;padding:10px;">
+      <form id="deleteRoleForm" method="post" action="">
+        {% csrf_token %}
+        <div class="modal-body text-center px-4 py-4">
+          <div style="width:65px;height:65px;background:#fff;border-radius:16px;
+                      display:flex;align-items:center;justify-content:center;
+                      margin:0 auto 15px;box-shadow:0 10px 20px rgba(0,0,0,.1);
+                      border:2px solid #fef08a;">
+            <i class="fas fa-exclamation-triangle text-warning fa-2x"></i>
+          </div>
+
+          <div class="p-4 rounded-4 mb-4" style="background:#facc15;color:#1e293b;">
+            <h3 class="fw-bold mb-2" id="deleteRoleModalLabel">Atensaun!</h3>
+            <p class="mb-0">
+              Ita hakarak hamoos role <span id="namaRoleDelete" class="fw-bold"></span>?
+              Asaun ida-ne'e bele afeta utilizador ne'ebé uza role ida-ne'e.
+            </p>
+          </div>
+
+          <div class="d-flex gap-3 justify-content-center">
+            <button type="button" class="btn btn-light px-4 py-2"
+                    data-bs-dismiss="modal">Kansela</button>
+            <button type="submit" class="btn btn-dark px-4 py-2">Hamoos</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const deleteModalElement = document.getElementById("deleteRoleModal");
+  const deleteForm = document.getElementById("deleteRoleForm");
+  const roleNameLabel = document.getElementById("namaRoleDelete");
+
+  document.querySelectorAll(".js-delete-role").forEach(function (button) {
+    button.addEventListener("click", function () {
+      deleteForm.action = button.dataset.deleteUrl;
+      roleNameLabel.textContent = '"' + button.dataset.roleName + '"';
+      bootstrap.Modal.getOrCreateInstance(deleteModalElement).show();
+    });
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,34 @@
+# Virtual Environment
+env/
+venv/
+.venv/
+
+# Segredu no konfigurasaun privadu
+.env
+.env.*
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Static files output
+staticfiles/
+
+# Media upload
+media/
+
+# Database local
+db.sqlite3
+
+# Relatoriu seguransa
+bandit-report*
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Editor
+.vscode/
+.idea/
+
+# Windows
+Thumbs.db

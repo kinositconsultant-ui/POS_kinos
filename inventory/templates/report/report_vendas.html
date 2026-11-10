@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">{{ title }}</h1>
+    
+    <div class="row mb-4">
+        <div class="col-xl-4 col-md-6">
+            <div class="card bg-success text-white mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Quantidade Faan</h5>
+                    <h3>$ {{ total_penjualan|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-shopping-cart me-1"></i> Dadus Pagamentu Vendas</span>
+            <button onclick="window.print()" class="btn btn-light btn-sm"><i class="fas fa-print me-1"></i> Print</button>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>Kasir</th>
+                        <th>No-Faan</th>
+                        <th>Data</th>
+                        <th>Metodu</th>
+                        <th class="text-end">Total Folin ($)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in data %}
+                    <tr>
+                        <!-- Kolom Kasir: Menampilkan username kasir / admin yang login -->
+                        <td class="text-center fw-bold">
+                            <span class="badge bg-secondary">{{ v.user.username|default:"Admin" }}</span>
+                        </td>
+                        
+                        <!-- Kolom No. Faan -->
+                        <td class="text-center">{{ v.no_penjualan }}</td>
+                        
+                        <!-- Kolom Tanggal -->
+                        <td class="text-center">{{ v.data_penjualan }}</td>
+                        
+                        <!-- Kolom Metode Pembayaran -->
+                        <td class="text-center"><span class="badge bg-info text-dark">{{ v.metode_pagamentu }}</span></td>
+                        
+                        <!-- Kolom Total Harga -->
+                        <td class="text-end fw-bold text-success">$ {{ v.total_folin }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Dadus la iha (Data kosong)</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

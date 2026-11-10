@@ -1,0 +1,165 @@
+{% extends "base.html" %} 
+
+{% block content %}
+<div class="container mt-4 px-2 d-flex flex-column align-items-center">
+  <!-- TOMBOL AKSI (Otomatis tersembunyi saat diprint) -->
+  <div class="d-print-none mb-3 text-center" style="width: 100%; max-width: 380px">
+    <a href="{% url 'add_penjualan' %}" class="btn btn-secondary btn-sm float-start">
+      <i class="fas fa-arrow-left me-1"></i>Fila ba Kasir
+    </a>
+    <button onclick="window.print()" class="btn btn-warning btn-sm fw-bold text-dark float-end">
+      <i class="fas fa-print me-1"></i>Print Nota/ Cetak
+    </button>
+  </div>
+
+  <!-- AREA NOTA STRUK THERMAL (KECIL) -->
+  <div class="card shadow-sm border-0 p-3 receipt-box" id="invoice-area">
+    <!-- HEADER TOKO & TRANSAKSI -->
+    <div class="receipt-header text-center mb-2">
+      <h5 class="fw-bold mb-0 text-uppercase">POS INVENTORY</h5>
+      <p class="small mb-1 text-muted">Dili, Timor-Leste | Telp: +670 77xxxxxx</p>
+
+      <div class="border-top-dashed my-2"></div>
+
+      <div class="d-flex justify-content-between text-start small mb-1">
+        <span><strong>No:</strong> {{ invoice.no_invoice }}</span>
+        <span><strong>Data:</strong> {{ invoice.penjualan.data_penjualan|date:"d/m/Y H:i" }}</span>
+      </div>
+      <div class="d-flex justify-content-between text-start small">
+        <span><strong>Customer:</strong> {{ invoice.penjualan.customer.naran|default:"Geral" }}</span>
+        <span><strong>Pagamentu:</strong> {{ invoice.penjualan.metodu_pagamentu|default:invoice.penjualan.metode_pagamentu|default:"CASH" }}</span>
+      </div>
+
+      <div class="border-top-dashed my-2"></div>
+    </div>
+
+    <!-- TABEL RINCIAN PRODUK YANG DIBELI -->
+    <table class="table table-borderless table-sm small mb-2 receipt-table">
+      <thead>
+        <tr class="border-bottom-dashed fw-bold">
+          <th class="ps-0 text-start">Naran Sasan</th>
+          <th class="text-center">Qty</th>
+          <th class="text-end">Folin</th>
+          <th class="text-end pe-0">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if invoice.penjualan.penjualanitem_set.all %}
+          {% for item in invoice.penjualan.penjualanitem_set.all %}
+          <tr>
+            <td class="ps-0 text-start">{{ item.produtu.naran }}</td>
+            <td class="text-center">{{ item.kuantidade }}</td>
+            <td class="text-end">${{ item.folin_faan }}</td>
+            <td class="text-end pe-0">${{ item.subtotal }}</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          {% for item in invoice.penjualan.item_penjualan.all %}
+          <tr>
+            <td class="ps-0 text-start">{{ item.produtu.naran }}</td>
+            <td class="text-center">{{ item.kuantidade }}</td>
+            <td class="text-end">${{ item.folin_faan }}</td>
+            <td class="text-end pe-0">${{ item.subtotal }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="4" class="text-center py-2 text-muted">La iha item produtu</td>
+          </tr>
+          {% endfor %}
+        {% endif %}
+      </tbody>
+    </table>
+
+    <div class="border-top-dashed my-2"></div>
+
+    <!-- RINGKASAN TOTAL & PEMBAYARAN -->
+    <div class="small fw-bold">
+      <div class="d-flex justify-content-between mb-1 fs-6">
+        <span>TOTAL:</span>
+        <span>$ {{ invoice.penjualan.total_folin }}</span>
+      </div>
+      <div class="d-flex justify-content-between mb-1">
+        <span>OSAN NE'EBE SIMU:</span>
+        <span>$ {{ invoice.penjualan.selu_ona }}</span>
+      </div>
+      <div class="d-flex justify-content-between">
+        <span>TROKU (OSAN RESTU):</span>
+        <span>$ {{ invoice.penjualan.troku }}</span>
+      </div>
+    </div>
+
+    <div class="border-top-dashed my-2"></div>
+
+    <!-- FOOTER NOTA -->
+    <div class="text-center small mt-2">
+      <p class="mb-1 fw-bold">Obrigado ba ita nia prezensa!</p>
+      <p class="text-muted mb-0" style="font-size: 11px">
+        ~ Sasan ne'ebé sosa ona sei la fo fila ~
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- STYLING CSS KHUSUS STRUK PRINTER KASIR (THERMAL 80mm) -->
+<style>
+  /* Tampilan Layar Komputer */
+  .receipt-box {
+    width: 100%;
+    max-width: 360px;
+    font-family: "Courier New", Courier, monospace;
+    background: #fff;
+    color: #000;
+    border: 1px solid #ccc !important;
+  }
+
+  .border-top-dashed {
+    border-top: 1px dashed #000;
+  }
+
+  .border-bottom-dashed {
+    border-bottom: 1px dashed #000;
+  }
+
+  .receipt-table td,
+  .receipt-table th {
+    padding: 3px 1px;
+    vertical-align: top;
+  }
+
+  /* PENGATURAN CETAK PRINTER (THERMAL PAPER 80mm/58mm) */
+  @media print {
+    body * {
+      visibility: hidden;
+    }
+    #invoice-area,
+    #invoice-area * {
+      visibility: visible;
+    }
+    #invoice-area {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 80mm !important;
+      max-width: 80mm !important;
+      padding: 5px !important;
+      margin: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    @page {
+      size: auto;
+      margin: 0mm;
+    }
+    .d-print-none {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  // Otomatis memicu jendela cetak saat halaman terbuka
+  window.onload = function () {
+    window.print();
+  };
+</script>
+{% endblock %}

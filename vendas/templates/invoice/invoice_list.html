@@ -1,0 +1,397 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    /* Estilu pájina invoice */
+    .invoice-page {
+        padding-top: 24px;
+        padding-bottom: 30px;
+    }
+
+    .invoice-header {
+        background: linear-gradient(135deg, #ffffff, #f1f5f9);
+        border: 1px solid #e5e7eb;
+        border-radius: 15px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+    .invoice-header-icon {
+        width: 55px;
+        height: 55px;
+        min-width: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #dbeafe;
+        color: #2563eb;
+        border-radius: 14px;
+        font-size: 24px;
+    }
+
+    .invoice-title {
+        font-size: 23px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 4px;
+    }
+
+    .invoice-subtitle {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+    .invoice-card {
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .invoice-card-header {
+        background: #ffffff;
+        border-bottom: 1px solid #e9ecef;
+        padding: 18px 22px;
+    }
+
+    .invoice-table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .invoice-table thead th {
+        background: #212529;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 15px 12px;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .invoice-table tbody td {
+        padding: 13px 12px;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .invoice-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .invoice-number {
+        color: #2563eb;
+        font-weight: 750;
+    }
+
+    .sale-number {
+        background: #eef2f7;
+        color: #475569;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .invoice-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .invoice-print-btn {
+        border-radius: 8px;
+        padding: 6px 13px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .invoice-alert {
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    @media (max-width: 768px) {
+        .invoice-page {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .invoice-header {
+            padding: 16px;
+        }
+
+        .invoice-title {
+            font-size: 19px;
+        }
+
+        .invoice-header-icon {
+            width: 47px;
+            height: 47px;
+            min-width: 47px;
+            font-size: 21px;
+        }
+
+        .invoice-table thead th,
+        .invoice-table tbody td {
+            padding: 10px 8px;
+        }
+    }
+</style>
+
+
+<div class="container-fluid px-4 invoice-page">
+
+    <!-- Header pájina -->
+    <div class="invoice-header shadow-sm">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <div class="invoice-header-icon shadow-sm">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+
+            <div>
+                <h2 class="invoice-title">
+                    Lista Invoice
+                </h2>
+
+                <p class="invoice-subtitle">
+                    Lista invoice ne'ebé sistema kria husi transaksaun fa'an.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Navegasaun -->
+    <ol class="breadcrumb mb-4">
+
+        <li class="breadcrumb-item">
+            <a href="{% url 'faan_list' %}">
+                Lista Fa'an
+            </a>
+        </li>
+
+        <li class="breadcrumb-item active">
+            Invoice
+        </li>
+
+    </ol>
+
+
+    <!-- Mensajen notifikasaun -->
+    {% if messages %}
+        {% for message in messages %}
+
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm mb-3 invoice-alert"
+                 role="alert">
+
+                <i class="fas {% if message.tags == 'error' %}fa-exclamation-triangle{% else %}fa-check-circle{% endif %} me-2"></i>
+
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Taka">
+                </button>
+
+            </div>
+
+        {% endfor %}
+    {% endif %}
+
+
+    <!-- Card lista Invoice -->
+    <div class="card invoice-card shadow-sm mb-4">
+
+        <div class="invoice-card-header">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <div>
+                    <h6 class="fw-bold text-dark mb-1">
+                        <i class="fas fa-receipt text-primary me-2"></i>
+                        Dadus Invoice
+                    </h6>
+
+                    <small class="text-muted">
+                        Invoice kria automaticamente bainhira rejista transaksaun fa'an.
+                    </small>
+                </div>
+
+                <span class="badge bg-light text-dark border px-3 py-2">
+                    <i class="fas fa-database text-primary me-1"></i>
+                    Total: {{ invoices|length }}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table id="datatablesSimple"
+                       class="table table-striped table-bordered table-hover align-middle text-center invoice-table">
+
+                    <thead>
+                        <tr>
+                            <th width="5%">No.</th>
+                            <th>No. Invoice</th>
+                            <th>No. Fa'an</th>
+                            <th>Data Vensimentu</th>
+                            <th>Status</th>
+                            <th width="15%" class="text-center">
+                                Aksaun
+                            </th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for inv in invoices %}
+
+                        <tr>
+
+                            <!-- Numeru -->
+                            <td class="text-muted fw-semibold">
+                                {{ forloop.counter }}
+                            </td>
+
+
+                            <!-- Numeru Invoice -->
+                            <td>
+                                <span class="invoice-number">
+                                    {{ inv.no_invoice }}
+                                </span>
+                            </td>
+
+
+                            <!-- Numeru fa'an -->
+                            <td>
+
+                                {% if inv.penjualan %}
+
+                                    <span class="sale-number">
+                                        {{ inv.penjualan.no_penjualan }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="text-muted">
+                                        -
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Data vensimentu -->
+                            <td class="text-muted">
+
+                                {% if inv.data_vencimento %}
+
+                                    <i class="far fa-calendar-alt text-secondary me-1"></i>
+                                    {{ inv.data_vencimento|date:"d/m/Y" }}
+
+                                {% else %}
+
+                                    -
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Status Invoice -->
+                            <td>
+
+                                {% if inv.status == 'PAID' %}
+
+                                    <span class="invoice-status bg-success bg-opacity-10 text-success border border-success border-opacity-25">
+
+                                        <i class="fas fa-check-circle"></i>
+                                        Selu Ona
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="invoice-status bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">
+
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        Seidauk Selu
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Aksaun -->
+                            <td class="text-center">
+
+                                <a href="{% url 'invoice_detail' inv.pk %}"
+                                   class="btn btn-sm btn-info text-white invoice-print-btn"
+                                   title="Imprime Invoice">
+
+                                    <i class="fas fa-print me-1"></i>
+                                    Imprime
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-5">
+
+                                <i class="fas fa-file-circle-xmark fa-3x mb-3 d-block opacity-50"></i>
+
+                                <h6 class="fw-bold">
+                                    Seidauk iha dadus invoice
+                                </h6>
+
+                                <p class="small mb-0">
+                                    Invoice sei mosu iha ne'e bainhira sistema rejista nota foun.
+                                </p>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

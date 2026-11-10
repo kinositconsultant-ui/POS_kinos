@@ -1,0 +1,282 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid px-4">
+
+    <h1 class="mt-4">{{ title }}</h1>
+
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active">{{ title }}</li>
+    </ol>
+
+    <!-- MENSAGEN SISTEMA -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert
+                {% if message.tags == 'error' %}alert-danger
+                {% elif message.tags == 'warning' %}alert-warning
+                {% elif message.tags == 'success' %}alert-success
+                {% else %}alert-info{% endif %}
+                alert-dismissible fade show mb-3"
+                role="alert">
+
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card mb-4 shadow-sm border-0">
+
+        <div class="card-header bg-dark text-white fw-bold">
+            <i class="fas fa-file-invoice me-1"></i>
+            {{ title }}
+        </div>
+
+        <div class="card-body">
+
+            {% if perms.inventory.add_purchaseorder %}
+                <div class="my-2">
+                    <a href="{% url 'add_po' %}"
+                       class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus me-1"></i>
+                        Aumenta PO
+                    </a>
+                </div>
+            {% endif %}
+
+            <div class="table-responsive">
+                <table id="datatablesSimple"
+                       class="table table-bordered table-striped align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>No</th>
+                            <th>No. PO</th>
+                            <th>Fornesedor</th>
+                            <th>Data Order</th>
+                            <th>Data Hein</th>
+                            <th>Status</th>
+                            <th>Total Folin</th>
+                            <th>Aksaun</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for i in data %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+
+                                <td>
+                                    <strong>{{ i.no_po }}</strong>
+                                </td>
+
+                                <td>
+                                    {{ i.fornesedor.naran|default:"-" }}
+                                </td>
+
+                                <td>
+                                    {{ i.data_order|date:"d-m-Y"|default:"-" }}
+                                </td>
+
+                                <td>
+                                    {{ i.data_hein|date:"d-m-Y"|default:"-" }}
+                                </td>
+
+                                <td>
+                                    {% if i.status == "DRAFT" %}
+                                        <span class="badge bg-secondary">
+                                            Draft
+                                        </span>
+                                    {% elif i.status == "APPROVE" %}
+                                        <span class="badge bg-primary">
+                                            Aprova Ona
+                                        </span>
+                                    {% elif i.status == "RECEIVE" %}
+                                        <span class="badge bg-success">
+                                            Sasan To'o
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            {{ i.status }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td class="text-end text-nowrap">
+                                    $ {{ i.total_folin|floatformat:2 }}
+                                </td>
+
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+
+                                        <a href="{% url 'po_detail' i.id %}"
+                                           class="btn btn-sm btn-info text-white">
+                                            <i class="fas fa-eye me-1"></i>
+                                            Detailhu
+                                        </a>
+
+                                        {% if perms.inventory.change_purchaseorder and i.status != "RECEIVE" %}
+                                            <a href="{% url 'edit_po' i.id %}"
+                                               class="btn btn-sm btn-warning">
+                                                <i class="fas fa-edit me-1"></i>
+                                                Edit
+                                            </a>
+                                        {% endif %}
+
+                                        {% if perms.inventory.delete_purchaseorder and i.status != "RECEIVE" %}
+                                            <button type="button"
+                                                    class="btn btn-sm btn-danger"
+                                                    onclick="bukaModalDelete(
+                                                        '{% url 'delete_po' i.id %}',
+                                                        '{{ i.no_po|escapejs }}'
+                                                    )">
+                                                <i class="fas fa-trash-alt me-1"></i>
+                                                Delete
+                                            </button>
+                                        {% endif %}
+
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="8"
+                                    class="text-center py-4 text-muted">
+                                    Sei la iha Purchase Order.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- MODAL KONFIRMASAUN DELETE -->
+<div class="modal fade"
+     id="deleteModal"
+     tabindex="-1"
+     aria-labelledby="deleteModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow-lg"
+             style="border-radius: 24px; background: #fff; padding: 10px;">
+
+            <div class="modal-body text-center px-4 py-4">
+
+                <div style="
+                    width: 65px;
+                    height: 65px;
+                    background: #fff;
+                    border-radius: 16px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin: 0 auto 15px;
+                    box-shadow: 0 10px 20px rgba(0,0,0,.1);
+                    border: 2px solid #fef08a;">
+
+                    <i class="fas fa-exclamation-triangle text-warning fa-2x"></i>
+                </div>
+
+                <div class="p-4 rounded-4 mb-4"
+                     style="background-color: #facc15; color: #1e293b;">
+
+                    <h3 id="deleteModalLabel"
+                        class="fw-bold mb-2">
+                        Warning
+                    </h3>
+
+                    <p class="mb-2">
+                        Ita hakarak hamoos Purchase Order ida-ne'e?
+                    </p>
+
+                    <p id="poDeleteName" class="fw-bold mb-0"></p>
+
+                    <small>
+                        PO ne'ebé simu ona labele hamoos liuhosi lista normal.
+                    </small>
+                </div>
+
+                <form method="POST"
+                      id="formConfirmDelete"
+                      action="">
+
+                    {% csrf_token %}
+
+                    <div class="d-flex gap-3 justify-content-center">
+
+                        <button type="button"
+                                class="btn btn-light px-4 py-2"
+                                data-bs-dismiss="modal"
+                                style="border-radius: 12px; width: 130px;">
+                            Kansela
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-dark px-4 py-2"
+                                style="border-radius: 12px; width: 130px;">
+                            <i class="fas fa-trash me-1"></i>
+                            Hamoos
+                        </button>
+
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script>
+function bukaModalDelete(deleteUrl, noPO) {
+    const form = document.getElementById("formConfirmDelete");
+    const nameElement = document.getElementById("poDeleteName");
+    const modalElement = document.getElementById("deleteModal");
+
+    form.action = deleteUrl;
+    nameElement.textContent = noPO || "Purchase Order";
+
+    const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+    modal.show();
+}
+
+window.addEventListener("DOMContentLoaded", function () {
+    const tabela = document.getElementById("datatablesSimple");
+
+    if (
+        tabela &&
+        typeof simpleDatatables !== "undefined" &&
+        !tabela.classList.contains("datatable-initialized")
+    ) {
+        new simpleDatatables.DataTable(tabela, {
+            perPage: 25,
+            perPageSelect: [10, 25, 50, 100, [10000, "Hotu"]],
+            labels: {
+                placeholder: "Buka...",
+                perPage: "{select} PO kada pajina",
+                noRows: "Purchase Order la hetan",
+                info: "Hatudu {start} to'o {end} husi {rows} PO",
+            }
+        });
+
+        tabela.classList.add("datatable-initialized");
+    }
+});
+</script>
+
+{% endblock %}

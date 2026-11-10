@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Relatorio Profit (Report Finansial Real kada fulan)</h1>
+    
+    <!-- FORM FILTER BULAN & TAHUN -->
+    <div class="card mb-4 shadow-sm bg-light">
+        <div class="card-body">
+            <form method="GET" action="" class="row g-3 align-items-center">
+                <div class="col-auto">
+                    <label for="bulan" class="fw-bold">Fulan:</label>
+                </div>
+                <div class="col-auto">
+                    <select name="bulan" id="bulan" class="form-select">
+                        {% for b_val, b_name in bulan_choices %}
+                            <option value="{{ b_val }}" {% if selected_bulan == b_val %}selected{% endif %}>{{ b_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <label for="tahun" class="fw-bold">Tinan:</label>
+                </div>
+                <div class="col-auto">
+                    <select name="tahun" id="tahun" class="form-select">
+                        {% for t_val in tahun_choices %}
+                            <option value="{{ t_val }}" {% if selected_tahun == t_val %}selected{% endif %}>{{ t_val }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-filter me-1"></i> Filter</button>
+                </div>
+                <div class="col-auto ms-auto">
+                    <button onclick="window.print()" class="btn btn-success"><i class="fas fa-print me-1"></i> Print Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- KOTAK RINGKASAN (SUMMARY CARDS) -->
+    <div class="row mb-4">
+        <div class="col-xl-4 col-md-6">
+            <div class="card bg-primary text-white mb-4 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-uppercase">Qty Vendas (Kustu Faan)</h6>
+                    <h3>$ {{ total_pendapatan|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card bg-warning text-dark mb-4 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-uppercase">Qty Kompras (Kustu Sosa)</h6>
+                    <h3>$ {{ total_modal|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card {% if net_profit >= 0 %}bg-success{% else %}bg-danger{% endif %} text-white mb-4 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-uppercase">Profit Lukru Kada fulan(Net Profit)</h6>
+                    <h3>$ {{ net_profit|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- TABEL RINCIAN PROFIT PER PRODUK -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-chart-line me-1"></i> Detallu de Vendas & Profit kada Produtu (Fulan: {{ selected_bulan }} / Tinan: {{ selected_tahun }})</span>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-secondary text-center">
+                    <tr>
+                        <th width="5%">No</th>
+                        <th>Naran Produtu</th>
+                        <th class="text-center">Qty Item</th>
+                        <th class="text-end">Presu Sosa ($)</th>
+                        <th class="text-end">Presu Fa'an ($)</th>
+                        <th class="text-end">Quantidade Fa'an ($)</th>
+                        <th class="text-end">Quantidade Sosa ($)</th>
+                        <th class="text-end">Profit Lukru ($)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in produk_profit_list %}
+                    <tr>
+                        <td class="text-center">{{ forloop.counter }}</td>
+                        <td class="fw-bold">{{ p.naran }}</td>
+                        <td class="text-center">{{ p.terjual }}</td>
+                        <td class="text-end">$ {{ p.folin_sosa|floatformat:2 }}</td>
+                        <td class="text-end">$ {{ p.folin_faan|floatformat:2 }}</td>
+                        <td class="text-end">$ {{ p.total_penjualan|floatformat:2 }}</td>
+                        <td class="text-end text-muted">$ {{ p.total_modal|floatformat:2 }}</td>
+                        <td class="text-end fw-bold text-success">$ {{ p.profit|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">Dadus transaksaun ba Fulan: {{ selected_bulan }} / Tinan: {{ selected_tahun }} ne'e laiha!</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

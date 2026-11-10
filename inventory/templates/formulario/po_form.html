@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">{{ title }}</h1>
+
+    <!-- === HAPUS KODE INI AGAR TIDAK MUNCUL DI ATAS === -->
+    {% comment %} {% if messages %}
+        {% for message in messages %}
+        <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-success{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+    {% endif %} {% endcomment %}
+<!-- ================================================= -->
+    
+    <form method="POST" class="mt-4">
+        {% csrf_token %}
+        
+        <!-- INFORMASI NOTA PO -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <i class="fas fa-edit me-1"></i> Informasaun Nota PO
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">No. PO</label>
+                        {{ form.no_po }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">Fornesedor</label>
+                        {{ form.fornesedor }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">Status</label>
+                        {{ form.status }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Data Order</label>
+                        {{ form.data_order }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Data Hein (Expected)</label>
+                        {{ form.data_hein }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABEL INPUT ITEM BARANG (FORMSET) -->
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-boxes me-1"></i> Lista Produtu ne'ebe atu Sosa</span>
+            </div>
+            <div class="card-body">
+                <!-- PENTING: Wajib memasukkan management form agar Django tahu jumlah baris data -->
+                {{ formset.management_form }}
+                
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 50%;">Naran Produtu</th>
+                            <th style="width: 20%;">Kuantidade (Qty)</th>
+                            <th style="width: 20%;">Folin unitariu ($)</th>
+                            <th style="width: 10%;" class="text-center">Hamos</th>
+                        </tr>
+                    </thead>
+                    <tbody id="formset-tbody">
+                        {% for item_form in formset %}
+                        <tr class="formset-row">
+                            <td>
+                                {{ item_form.id }}
+                                {{ item_form.produtu }}
+                                {% if item_form.produtu.errors %}
+                                    <div class="text-danger small">{{ item_form.produtu.errors }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ item_form.kuantidade }}
+                                {% if item_form.kuantidade.errors %}
+                                    <div class="text-danger small">{{ item_form.kuantidade.errors }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ item_form.folin }}
+                                {% if item_form.folin.errors %}
+                                    <div class="text-danger small">{{ item_form.folin.errors }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="text-center text-danger">
+                                {% if formset.can_delete %}
+                                    {{ item_form.DELETE }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <!-- TOMBOL ICON + UNTUK MENAMBAH BARIS KE BAWAH -->
+                <div class="mb-3">
+                    <button type="button" id="add-row" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Aumenta Koluna
+                    </button>
+                </div>
+
+                <div class="mt-4">
+                    <!-- Tambahkan id="btn-save" pada tombol Rai -->
+                    <button type="submit" id="btn-save" class="btn btn-success px-4">
+                        <i class="fas fa-save me-1"></i> Rai
+                    </button>
+                        <a href="{% url 'po_list' %}" class="btn btn-danger px-4">Kansela</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- SCRIPT JAVASCRIPT YANG DIOPTIMALKAN AGAR TIDAK LAG -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const addButton = document.getElementById('add-row');
+        const tbody = document.getElementById('formset-tbody');
+        const totalForms = document.querySelector('input[name$="-TOTAL_FORMS"]');
+
+        // 1. Script Tambah Baris yang Dioptimalkan
+        if (addButton && totalForms && tbody) {
+            addButton.addEventListener('click', function () {
+                let formCount = parseInt(totalForms.value);
+                let rows = tbody.getElementsByClassName('formset-row');
+                let firstRow = rows[0]; // Ambil baris pertama sebagai template yang bersih
+                
+                // Clone baris pertama agar struktur awal tetap aman
+                let newRow = firstRow.cloneNode(true);
+                
+                // Hapus sisa elemen Select2 jika ada agar tidak bikin lag
+                let select2Containers = newRow.querySelectorAll('.select2-container, .select2');
+                select2Containers.forEach(el => el.remove());
+
+                // Pastikan elemen select asli kembali muncul jika sempat disembunyikan
+                let selects = newRow.querySelectorAll('select');
+                selects.forEach(sel => {
+                    sel.style.display = '';
+                    sel.classList.remove('select2-hidden-accessible');
+                    sel.removeAttribute('data-select2-id');
+                });
+                
+                // Ganti indeks form menggunakan Regex yang aman
+                let regex = new RegExp(`-\\d+-`, 'g');
+                newRow.innerHTML = newRow.innerHTML.replace(regex, `-${formCount}-`);
+                
+                // Kosongkan nilai input pada baris baru
+                let inputs = newRow.querySelectorAll('input, select');
+                inputs.forEach(input => {
+                    if (input.type !== 'hidden' && input.type !== 'checkbox') {
+                        input.value = '';
+                    }
+                    if (input.type === 'checkbox') {
+                        input.checked = false;
+                    }
+                    // Hapus ID unik bawaan Django pada elemen kloningan agar tidak konflik
+                    if (input.id) {
+                        input.id = input.id.replace(/-\d+-/, `-${formCount}-`);
+                    }
+                });
+                
+                tbody.appendChild(newRow);
+                totalForms.value = formCount + 1;
+            });
+        }
+
+        // 2. Script Pengaman Tombol Rai (Mencegah Klik Dobel / Double Submit)
+        const form = document.querySelector('form');
+        const btnSave = document.getElementById('btn-save');
+
+        if (form && btnSave) {
+            form.addEventListener('submit', function() {
+                btnSave.disabled = true;
+                btnSave.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Daudaon rai...';
+            });
+        }
+
+        // 3. Script SweetAlert2 untuk Pesan Atensaun / Error
+        {% if messages %}
+            {% for message in messages %}
+                {% if message.tags == 'error' or 'Atensaun' in message|stringformat:"s" %}
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Atensaun',
+                        text: '{{ message|escapejs }}',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#ffc107',
+                        customClass: {
+                            confirmButton: 'btn btn-warning px-4 text-dark fw-bold'
+                        }
+                    });
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base.html" %} 
+{% block content %}
+<div class="container-fluid px-4">
+  <h1 class="mt-4 mb-4">
+    <i class="fas fa-exchange-alt text-primary me-2"></i>{{ title }}
+  </h1>
+
+  <!-- ROW 1: KUSTU TAMA -->
+  <div class="card shadow-sm border-0 mb-5">
+    <div class="card-header bg-success text-white fw-bold d-flex justify-content-between align-items-center">
+      <span><i class="fas fa-wallet me-2"></i>Lista Kustu Tama</span>
+    </div>
+    <div class="card-body">
+      <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>Data</th>
+            <th>Deskrisaun</th>
+            <th>Shift-Kasir</th>
+            <th>Nominal Osan($)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in data_tama %}
+          <tr>
+            <td>{{ item.data_transaksaun }}</td>
+            <td>{{ item.deskrisaun }}</td>
+            <td><span class="badge bg-secondary">{{ item.sumber }}</span></td>
+            <td class="fw-bold text-success">$ {{ item.nominal }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="4" class="text-center text-muted py-4">Dadus Seidauk iha.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ROW 2: KUSTU SAI -->
+  <div class="card shadow-sm border-0 mb-5">
+    <div class="card-header bg-danger text-white fw-bold d-flex justify-content-between align-items-center">
+      <span><i class="fas fa-file-invoice-dollar me-2"></i>Lista Dadus Kustu Sai</span>
+      <button type="button" class="btn btn-light btn-sm text-danger fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#tambahKasSaiModal">
+        <i class="fas fa-plus-circle me-1"></i> Aumenta Kustu Sai
+      </button>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle text-center">
+          <thead class="table-dark">
+            <tr>
+              <th>Data</th>
+              <th class="text-start">Deskrisaun</th>
+              <th>Kategoria</th>
+              <th class="text-end">Nominal ($)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in data_sai %}
+            <tr>
+              <td>{{ item.data_transaksaun }}</td>
+              <td class="text-start fw-bold">{{ item.deskrisaun }}</td>
+              <td>
+                <!-- 🚀 DISESUAIKAN DENGAN CHOICES DI MODEL KASSAI -->
+                {% if item.kategoria == 'Operasional' %}
+                  <span class="badge bg-primary">Operasional</span>
+                {% elif item.kategoria == 'Sosa Stock' %}
+                  <span class="badge bg-warning text-dark">Sosa Stock / Modal</span>
+                {% elif item.kategoria == 'Salary / Staff' %}
+                  <span class="badge bg-info text-dark">Salary / Staff</span>
+                {% else %}
+                  <span class="badge bg-secondary">{{ item.get_kategoria_display|default:item.kategoria }}</span>
+                {% endif %}
+              </td>
+              <td class="text-end fw-bold text-danger">$ {{ item.nominal }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">Dadus Kustu sai seidauk iha.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL TAMBAH KUSTU TAMA -->
+<div class="modal fade" id="tambahModalTama" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="fas fa-plus me-1"></i> Aumenta kustu-tama</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    {{ form_tama.as_p }}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kansela</button>
+                    <button type="submit" name="submit_tama" class="btn btn-success">Rai Dadus</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL TAMBAH KUSTU SAI -->
+<div class="modal fade" id="tambahKasSaiModal" tabindex="-1" aria-labelledby="tambahKasSaiModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="POST">
+        {% csrf_token %}
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title" id="tambahKasSaiModalLabel">
+            <i class="fas fa-plus-circle me-1"></i> Aumenta Kustu Sai
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">{{ form_sai.as_p }}</div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kansela</button>
+          <button type="submit" name="submit_sai" class="btn btn-danger fw-bold">Rai Dadus</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

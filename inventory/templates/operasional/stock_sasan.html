@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4"><i class="fas fa-boxes text-primary me-2"></i>{{ title }}</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Dashboard</a></li>
+        <li class="breadcrumb-item active">Stock Sasan</li>
+    </ol>
+
+    <!-- RINGKASAN STATISTIK STOK -->
+    <div class="row mb-4">
+        <div class="col-xl-4 col-md-6 mb-3">
+            <div class="card bg-primary text-white shadow-sm border-0 h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-white-50 small text-uppercase fw-bold">Quantidade Produtu hotu</div>
+                        <div class="fs-3 fw-bold">{{ total_variasi }} Item</div>
+                    </div>
+                    <i class="fas fa-cubes fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6 mb-3">
+            <div class="card bg-success text-white shadow-sm border-0 h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-white-50 small text-uppercase fw-bold">Total Stock fiziku</div>
+                        <div class="fs-3 fw-bold">{{ total_fisik_stok }} Pcs</div>
+                    </div>
+                    <i class="fas fa-warehouse fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6 mb-3">
+            <div class="card bg-info text-white shadow-sm border-0 h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-white-50 small text-uppercase fw-bold">Total Valor Modal</div>
+                        <div class="fs-3 fw-bold">$ {{ total_nilai_aset|floatformat:2 }}</div>
+                    </div>
+                    <i class="fas fa-coins fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTER CEPAT (KATEGORIA & MARKA) -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-dark text-white fw-bold">
+            <i class="fas fa-filter me-2"></i>Filtru Dadus Stock
+        </div>
+        <div class="card-body bg-light">
+            <form method="GET" action="{% url 'stock_sasan' %}" class="row g-3">
+                <!-- Filter Kategoria -->
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small text-muted">Kategoria</label>
+                    <select name="kategoria" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Hotu-hotu Kategoria --</option>
+                        {% for k in kategorias %}
+                            <option value="{{ k.id }}" {% if selected_ktg == k.id %}selected{% endif %}>
+                                {{ k.naran }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Filter Marka -->
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small text-muted">Marka</label>
+                    <select name="marka" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Hotu-hotu Marka --</option>
+                        {% for m in markas %}
+                            <option value="{{ m.id }}" {% if selected_marka == m.id %}selected{% endif %}>
+                                {{ m.naran }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Filter Status Stok -->
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small text-muted">Status Stock</label>
+                    <select name="status" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Hotu-hotu Status --</option>
+                        <option value="aman" {% if selected_status == 'aman' %}selected{% endif %}>Seguru(> 20 Pcs)</option>
+                        <option value="menipis" {% if selected_status == 'menipis' %}selected{% endif %}>Menus (1 - 20 Pcs)</option>
+                        <option value="habis" {% if selected_status == 'habis' %}selected{% endif %}>Hotu (0 Pcs)</option>
+                    </select>
+                </div>
+
+                <!-- Tombol Reset / Search -->
+                <div class="col-md-3 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">
+                        <i class="fas fa-search me-1"></i> Filtru
+                    </button>
+                    <a href="{% url 'stock_sasan' %}" class="btn btn-secondary fw-bold" title="Reset Filter">
+                        <i class="fas fa-undo"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TABEL DATA STOK SASAN -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped align-middle text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width: 50px;">No</th>
+                            <th class="text-start">Naran Produtu</th>
+                            <th>Kategoria</th>
+                            <th>Marka</th>
+                            <th>Folin Sosa ($)</th>
+                            <th>Folin Faan ($)</th>
+                            <th>Stock Agora</th>
+                            <th>Status Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in data_stok %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td class="text-start fw-bold">{{ p.naran }}</td>
+                            <td>
+                                {% if p.kategoria %}
+                                    <span class="badge bg-outline-secondary text-dark border">{{ p.kategoria.naran }}</span>
+                                {% else %}-{% endif %}
+                            </td>
+                            <td>
+                                {% if p.marka %}
+                                    <span class="badge bg-outline-secondary text-dark border">{{ p.marka.naran }}</span>
+                                {% else %}-{% endif %}
+                            </td>
+                            <td>$ {{ p.folin_sosa|floatformat:2 }}</td>
+                            <td class="fw-bold text-success">$ {{ p.folin_faan|floatformat:2 }}</td>
+                            <td class="fw-bold fs-6">
+                                {{ p.stok_agora }} Pcs
+                            </td>
+                            <td>
+                                {% if p.stok_agora <= 0 %}
+                                    <span class="badge bg-danger px-3 py-2">Stock Hotu (0)</span>
+                                {% elif p.stok_agora <= 20 %}
+                                    <span class="badge bg-warning text-dark px-3 py-2">Menus ({{ p.stok_agora }})</span>
+                                {% else %}
+                                    <span class="badge bg-success px-3 py-2">Seguru</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                <i class="fas fa-info-circle me-1"></i> Dadus Stock Sasan la hetan husi filtru ne'e.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

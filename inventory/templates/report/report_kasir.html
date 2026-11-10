@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Relatorio Kasir (Report Transaksaun Kasir)</h1>
+    
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-user-shield me-1"></i> Rekapitulasaun Transaksaun Kasir</span>
+            <button onclick="window.print()" class="btn btn-light btn-sm"><i class="fas fa-print me-1"></i> Print</button>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th width="10%">No</th>
+                        <th>Shift-Kasir</th>
+                        <th class="text-center">Total Notas / Transaksaun</th>
+                        <th class="text-end">Total Faan ($)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rekap_kasir %}
+                    <tr>
+                        <td class="text-center">{{ forloop.counter }}</td>
+                        <td class="fw-bold text-center">
+                            <span class="badge bg-primary text-white p-2">{{ r.user__username|default:"Admin / Umum" }}</span>
+                        </td>
+                        <td class="text-center">{{ r.total_transaksi }} Notas</td>
+                        <td class="text-end fw-bold text-success">$ {{ r.total_penjualan|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">Dadus la iha (Data kosong)</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

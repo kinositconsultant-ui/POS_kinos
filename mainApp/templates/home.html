@@ -1,0 +1,566 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Dashboard | POS–Inventory{% endblock %}
+
+{% block content %}
+
+
+<div class="dashboard-page">
+
+    <!-- KABESAK DASHBOARD -->
+    <div class="dashboard-heading">
+        <div>
+            <h2>
+                <i class="fas fa-chart-line me-2"
+                   style="color:#2463eb;"></i>
+                Dashboard
+            </h2>
+
+            <p class="dashboard-subtitle">
+                Bem-vindu ba sistema POS–Inventory.
+                Haree rezumu vendas no situasaun inventáriu.
+            </p>
+        </div>
+
+        <div class="dashboard-date">
+            <i class="far fa-calendar-alt me-2"></i>
+            {% now "d/m/Y" %}
+        </div>
+    </div>
+
+    <!-- STATISTIC CARDS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Total Produtu</span>
+                    <div class="stat-icon icon-blue">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                </div>
+
+                <div class="stat-number">
+                    {{ total_products|default:0 }}
+                </div>
+
+                <div class="stat-description">
+                    Produtu ativu iha inventáriu
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Total Rendimentu Vendas</span>
+                    <div class="stat-icon icon-green">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                </div>
+
+                <div class="stat-number">
+                    ${{ total_revenue|default:0|floatformat:2|intcomma }}
+                </div>
+
+                <div class="stat-description">
+                    Total valor transasaun vendas
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Total Transasaun</span>
+                    <div class="stat-icon icon-purple">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                </div>
+
+                <div class="stat-number">
+                    {{ total_orders|default:0 }}
+                </div>
+
+                <div class="stat-description">
+                    Total nota vendas rejistadu
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Stock Kritiku</span>
+                    <div class="stat-icon icon-red">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                </div>
+
+                <div class="stat-number">
+                    {{ jumlah_stok_kritik|default:0 }}
+                </div>
+
+                <div class="stat-description">
+                    Produtu ne'ebé presiza restock
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CHARTS -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-12 col-xl-8">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <div>
+                        <h5 class="panel-title">
+                            <i class="fas fa-chart-bar me-2"
+                               style="color:#2463eb;"></i>
+                            Monitorizasaun Stock Kritiku
+                        </h5>
+
+                        <p class="panel-subtitle">
+                            Produtu 10 ne'ebé stock ki'ik liu
+                            kompara ho stock mínimu.
+                        </p>
+                    </div>
+
+                    <span class="status-pill status-low">
+                        <i class="fas fa-box-open me-1"></i>
+                        Presiza Haree
+                    </span>
+                </div>
+
+                <div class="panel-body">
+                    <div class="chart-container">
+                        <canvas id="productBarChart"></canvas>
+                    </div>
+
+                    {% if not chart_labels %}
+                        <div class="empty-state">
+                            <i class="fas fa-check-circle"></i>
+                            La iha produtu ho stock kritiku.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <div>
+                        <h5 class="panel-title">
+                            <i class="fas fa-chart-pie me-2"
+                               style="color:#8054dc;"></i>
+                            Distribuisaun Stock
+                        </h5>
+
+                        <p class="panel-subtitle">
+                            Kondisaun stock produtu ativu.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+                    <div class="chart-container-small">
+                        <canvas id="stockPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RECENT SALES TABLE -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-12">
+            <div class="dashboard-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h5 class="panel-title">
+                            <i class="fas fa-history me-2"
+                               style="color:#2463eb;"></i>
+                            Transasaun Vendas Foun
+                        </h5>
+
+                        <p class="panel-subtitle">
+                            Lista transasaun vendas ikus ne'ebé rejistadu.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="table-scroll">
+                    <table class="dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Númeru Faan</th>
+                                <th>Data Vendas</th>
+                                <th>Metodu Pagamentu</th>
+                                <th class="text-end">Total Folin</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for order in recent_orders %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+
+                                    <td>
+                                        <span class="product-name">
+                                            {{ order.no_penjualan|default:"-" }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {{ order.data_penjualan|date:"d/m/Y H:i" }}
+                                    </td>
+
+                                    <td>
+                                        {% if order.metode_pagamentu == "CASH" %}
+                                            <span class="status-pill status-normal">
+                                                <i class="fas fa-money-bill-wave me-1"></i>
+                                                CASH
+                                            </span>
+                                        {% else %}
+                                            <span class="status-pill status-low">
+                                                <i class="fas fa-exchange-alt me-1"></i>
+                                                {{ order.metode_pagamentu|default:"-" }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="text-end">
+                                        <strong>
+                                            ${{ order.total_folin|default:0|floatformat:2|intcomma }}
+                                        </strong>
+                                    </td>
+                                </tr>
+
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5">
+                                        <div class="empty-state">
+                                            <i class="fas fa-receipt"></i>
+                                            Seidauk iha transasaun vendas.
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CRITICAL STOCK TABLE -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-12">
+            <div class="dashboard-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h5 class="panel-title">
+                            <i class="fas fa-exclamation-circle me-2"
+                               style="color:#dc3545;"></i>
+                            Lista Produtu Presiza Restock
+                        </h5>
+
+                        <p class="panel-subtitle">
+                            Stock agora atinji ka menus husi limite stock mínimu.
+                        </p>
+                    </div>
+
+                    <span class="status-pill status-empty">
+                        {{ jumlah_stok_kritik|default:0 }} Produtu
+                    </span>
+                </div>
+
+                <div class="table-scroll">
+                    <table class="dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Naran Produtu</th>
+                                <th>Stock Agora</th>
+                                <th>Stock Mínimu</th>
+                                <th>Folin Sosa</th>
+                                <th>Folin Fa'an</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for produto in produk_kritis_list %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+
+                                    <td>
+                                        <span class="product-name">
+                                            {{ produto.naran }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <strong>{{ produto.stok_agora }}</strong>
+                                    </td>
+
+                                    <td>{{ produto.stok_minimum }}</td>
+
+                                    <td>
+                                        ${{ produto.folin_sosa|floatformat:2|intcomma }}
+                                    </td>
+
+                                    <td>
+                                        ${{ produto.folin_faan|floatformat:2|intcomma }}
+                                    </td>
+
+                                    <td>
+                                        {% if produto.stok_agora <= 0 %}
+                                            <span class="status-pill status-empty">
+                                                Stock Hotu
+                                            </span>
+                                        {% else %}
+                                            <span class="status-pill status-low">
+                                                Stock Menus
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                            {% empty %}
+                                <tr>
+                                    <td colspan="7">
+                                        <div class="empty-state">
+                                            <i class="fas fa-check-circle"></i>
+                                            Di'ak! La iha produtu ne'ebé presiza restock.
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ADMIN SYSTEM SUMMARY -->
+    {% if role == "Admin" %}
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-md-6">
+                <div class="dashboard-panel">
+                    <div class="panel-body d-flex align-items-center gap-3 p-4">
+                        <div class="stat-icon icon-purple">
+                            <i class="fas fa-users"></i>
+                        </div>
+
+                        <div>
+                            <div class="stat-label">Total Utilizadór</div>
+                            <div class="stat-number mt-1">
+                                {{ total_users|default:0 }}
+                            </div>
+                            <div class="stat-description">
+                                Konta utilizadór rejistadu iha sistema
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="dashboard-panel">
+                    <div class="panel-body d-flex align-items-center gap-3 p-4">
+                        <div class="stat-icon icon-blue">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+
+                        <div>
+                            <div class="stat-label">Role Atual</div>
+                            <div class="stat-number mt-1">
+                                {{ role }}
+                            </div>
+                            <div class="stat-description">
+                                Nivel asesu utilizadór ne'ebé tama agora
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="dashboard-footer">
+        POS–Inventory System · Dashboard
+    </div>
+
+</div>
+
+<!-- DADUS CHART HUS DJANGO -->
+{{ chart_labels|json_script:"product-chart-labels" }}
+{{ chart_data|json_script:"product-chart-data" }}
+{{ stock_status_labels|json_script:"stock-status-labels" }}
+{{ stock_status_data|json_script:"stock-status-data" }}
+
+<!-- Uza Chart.js versaun ida de'it iha projetu -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    function readJSON(elementId) {
+        const element = document.getElementById(elementId);
+
+        if (!element) {
+            return [];
+        }
+
+        try {
+            return JSON.parse(element.textContent);
+        } catch (error) {
+            console.error("La konsege lee dadus chart:", elementId, error);
+            return [];
+        }
+    }
+
+    const productLabels = readJSON("product-chart-labels");
+    const productValues = readJSON("product-chart-data");
+
+    const stockLabels = readJSON("stock-status-labels");
+    const stockValues = readJSON("stock-status-data");
+
+    // CHART 1: STOCK KRITIKU
+    const productCanvas = document.getElementById("productBarChart");
+
+    if (productCanvas && productLabels.length > 0) {
+        new Chart(productCanvas, {
+            type: "bar",
+
+            data: {
+                labels: productLabels,
+                datasets: [{
+                    label: "Stock Agora",
+                    data: productValues,
+                    backgroundColor: productValues.map(function (value) {
+                        return value <= 0
+                            ? "#dc3545"
+                            : "#f0ad2c";
+                    }),
+                    borderRadius: 6,
+                    borderSkipped: false,
+                    barThickness: "flex",
+                    maxBarThickness: 25
+                }]
+            },
+
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return " Stock agora: " + context.raw;
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        },
+                        title: {
+                            display: true,
+                            text: "Kuantidade Stock"
+                        },
+                        grid: {
+                            color: "#eef1f6"
+                        }
+                    },
+
+                    y: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // CHART 2: DISTRIBUISAUN STOCK
+    const stockCanvas = document.getElementById("stockPieChart");
+
+    if (stockCanvas) {
+        new Chart(stockCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: stockLabels,
+                datasets: [{
+                    label: "Total Produtu",
+                    data: stockValues,
+                    backgroundColor: [
+                        "#198754",
+                        "#f0ad2c",
+                        "#dc3545"
+                    ],
+                    borderColor: "#ffffff",
+                    borderWidth: 3,
+                    hoverOffset: 7
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "66%",
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            usePointStyle: true,
+                            padding: 18,
+                            boxWidth: 8
+                        }
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return context.label + ": " + context.raw + " produtu";
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

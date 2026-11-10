@@ -1,0 +1,203 @@
+ body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Bingkai Jendela Utama (Window Frame) */
+        .window-frame {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            max-width: 980px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        /* Bar Judul Jendela di Atas */
+        .window-header {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .window-title {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #334155;
+            letter-spacing: -0.2px;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-minimize {
+            background-color: #22c55e;
+            color: white;
+            border: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .btn-close-win {
+            background-color: #f97316;
+            color: white;
+            border: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .window-body {
+            padding: 24px;
+            background: #f8fafc;
+        }
+
+        .login-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            background: #ffffff;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+            display: flex;
+            align-items: stretch;
+        }
+
+        /* SISI KIRI: Gambar POS Full Tinggi & Lebar */
+        .login-image-side {
+            position: relative;
+            background-color: #0f172a;
+            overflow: hidden;
+            padding: 0;
+        }
+
+        /* Lingkaran Transparan di Dalam Kotak Kiri */
+        .inner-shape-circle {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+        }
+
+        /* Garis-garis Abstrak di Dalam Kotak Kiri */
+        .inner-stripes {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 70px;
+            height: 70px;
+            background: repeating-linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.15),
+                rgba(255, 255, 255, 0.15) 4px,
+                transparent 4px,
+                transparent 10px
+            );
+            z-index: 1;
+            border-radius: 10px;
+        }
+
+        /* Gambar POS Cover Full */
+        .pos-full-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 2;
+        }
+
+        /* SISI KANAN: Area Form Login */
+        .login-form-side {
+            padding: 40px 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .form-label {
+            font-size: 0.82rem;
+            color: #475569;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        /* Input dengan Icon di Dalamnya (Input Group) */
+        .input-group-text {
+            background-color: #f8fafc;
+            border-right: none;
+            border-color: #e2e8f0;
+            color: #64748b;
+            border-top-left-radius: 10px;
+            border-bottom-left-radius: 10px;
+        }
+
+        .form-control {
+            border-left: none;
+            border-radius: 0 10px 10px 0;
+            padding: 11px 15px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            font-size: 0.9rem;
+            color: #1e293b;
+        }
+
+        .input-group:focus-within .input-group-text,
+        .input-group:focus-within .form-control {
+            border-color: #2563eb;
+            background-color: #ffffff;
+            box-shadow: none;
+        }
+
+        .input-group:focus-within {
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+            border-radius: 10px;
+        }
+
+        .btn-login {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-login:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">{{ title }}</h1>
+    
+    <div class="row mb-4">
+        <div class="col-xl-4 col-md-6">
+            <div class="card bg-primary text-white mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Total Sosa / Komprar (PO)</h5>
+                    <h3>$ {{ total_pembelian|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-file-invoice-dollar me-1"></i> Dadus Sosa / Pembelian (PO)</span>
+            <button onclick="window.print()" class="btn btn-light btn-sm"><i class="fas fa-print me-1"></i> Print</button>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>No. PO</th>
+                        <th>Fornesedor</th>
+                        <th>Status</th>
+                        <th>Data Order</th>
+                        <th class="text-end">Total Folin ($)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for po in data %}
+                    <tr>
+                        <td class="text-center fw-bold">{{ po.no_po }}</td>
+                        <td>{{ po.fornesedor|default:"-" }}</td>
+                        <td class="text-center"><span class="badge bg-info text-dark">{{ po.status }}</span></td>
+                        <td class="text-center">{{ po.data_order }}</td>
+                        <td class="text-end fw-bold text-primary">$ {{ po.total_folin }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Dadus la iha (Data kosong)</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

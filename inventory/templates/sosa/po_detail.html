@@ -1,0 +1,494 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid px-4">
+
+    <h1 class="mt-4">Detail Purchase Order</h1>
+
+    <ol class="breadcrumb mb-4 d-print-none">
+        <li class="breadcrumb-item">
+            <a href="{% url 'po_list' %}">Lista PO</a>
+        </li>
+        <li class="breadcrumb-item active">
+            {{ po.no_po }}
+        </li>
+    </ol>
+
+    <!-- MENSAGEN SISTEMA -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert
+                {% if message.tags == 'error' %}alert-danger
+                {% elif message.tags == 'warning' %}alert-warning
+                {% elif message.tags == 'success' %}alert-success
+                {% else %}alert-info{% endif %}
+                alert-dismissible fade show d-print-none"
+                role="alert">
+
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- KONTEUDU NOTA PURCHASE ORDER -->
+    <div id="pdfContent"
+         class="card shadow-sm border-dark p-3 p-md-4 bg-white w-100 mb-4"
+         style="color: #000;">
+
+        <div class="text-center mb-4">
+            <h3 class="fw-bold text-dark">PURCHASE ORDER (PO)</h3>
+            <p class="text-muted mb-0">POS INVENTORY SYSTEM</p>
+            <hr>
+        </div>
+
+        <!-- INFORMASAUN PO -->
+        <div class="card mb-4 border-secondary">
+
+            <div class="card-header bg-dark text-white fw-bold">
+                <i class="fas fa-file-invoice me-1"></i>
+                Informasaun Nota: {{ po.no_po }}
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-borderless mb-0">
+
+                        <tbody>
+                            <tr>
+                                <td><strong>Fornesedor</strong></td>
+                                <td>
+                                    : {{ po.fornesedor.naran|default:"-" }}
+                                </td>
+
+                                <td><strong>Status PO</strong></td>
+                                <td>
+                                    :
+                                    {% if po.status == "DRAFT" %}
+                                        <span class="badge bg-secondary">
+                                            Draft
+                                        </span>
+                                    {% elif po.status == "APPROVE" %}
+                                        <span class="badge bg-primary">
+                                            Aprova Ona
+                                        </span>
+                                    {% elif po.status == "RECEIVE" %}
+                                        <span class="badge bg-success">
+                                            Sasan To'o Ona
+                                        </span>
+                                    {% elif po.status == "CANCEL" %}
+                                        <span class="badge bg-danger">
+                                            Kansela
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">
+                                            {{ po.status|default:"La defini" }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><strong>Data Order</strong></td>
+                                <td>
+                                    : {{ po.data_order|date:"d-m-Y"|default:"-" }}
+                                </td>
+
+                                <td><strong>Total Folin</strong></td>
+                                <td class="text-success fw-bold">
+                                    : $ {{ po.total_folin|floatformat:2 }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><strong>Data Hein</strong></td>
+                                <td>
+                                    : {{ po.data_hein|date:"d-m-Y"|default:"-" }}
+                                </td>
+
+                                <td><strong>Data Kriasaun</strong></td>
+                                <td>
+                                    : {{ po.data_kriasaun|date:"d-m-Y H:i"|default:"-" }}
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- LISTA ITEM PO -->
+        <div class="card mb-3 border-secondary">
+
+            <div class="card-header bg-secondary text-white fw-bold">
+                <i class="fas fa-box me-1"></i>
+                Lista Produtu / Item Sasan ba Fornesedor
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped align-middle">
+
+                        <thead class="table-light text-center">
+                            <tr>
+                                <th style="width: 8%;">No</th>
+                                <th>Naran Produtu</th>
+                                <th style="width: 15%;">Kuantidade</th>
+                                <th style="width: 20%;">Folin Unitariu ($)</th>
+                                <th style="width: 20%;">Subtotal ($)</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in po.item_po.all %}
+                                <tr>
+                                    <td class="text-center">
+                                        {{ forloop.counter }}
+                                    </td>
+
+                                    <td>{{ item.produtu }}</td>
+
+                                    <td class="text-center">
+                                        {{ item.kuantidade }}
+                                    </td>
+
+                                    <td class="text-end">
+                                        {{ item.folin|floatformat:2 }}
+                                    </td>
+
+                                    <td class="text-end">
+                                        {{ item.subtotal|floatformat:2 }}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5"
+                                        class="text-center text-muted py-4">
+                                        Dadus item produtu PO seidauk iha.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                        <tfoot>
+                            <tr class="table-light">
+                                <td colspan="4" class="text-end fw-bold">
+                                    Total Hamutuk:
+                                </td>
+                                <td class="fw-bold text-success text-end text-nowrap">
+                                    $ {{ po.total_folin|floatformat:2 }}
+                                </td>
+                            </tr>
+                        </tfoot>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- FATIN ASSINATURA -->
+        <div class="row mt-5 text-center">
+            <div class="col-6">
+                <p class="mb-5">Fornesedor / Sales</p>
+                <p class="fw-bold">(__________________________)</p>
+            </div>
+
+            <div class="col-6">
+                <p class="mb-5">Husi Loja POS Inventory</p>
+                <p class="fw-bold">
+                    ({{ request.user.username|default:"Admin" }})
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BOTAO AKSAUN -->
+    <div class="mt-3 mb-5 text-center d-print-none">
+
+        <a href="{% url 'po_list' %}"
+           class="btn btn-secondary me-2">
+            <i class="fas fa-arrow-left me-1"></i>
+            Fila Fali
+        </a>
+
+        <button type="button"
+                onclick="downloadPDFDirect()"
+                id="btnDownload"
+                class="btn btn-danger shadow-sm fw-bold">
+
+            <i class="fas fa-file-download me-1"></i>
+            Download PDF Nota PO
+        </button>
+
+    </div>
+</div>
+
+<!-- DADUS BA PDF: JSON SEGURU -->
+{{ pdf_data|json_script:"po-pdf-data" }}
+
+<!-- PDFMAKE CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+<script>
+function downloadPDFDirect() {
+    const btn = document.getElementById("btnDownload");
+
+    if (
+        typeof pdfMake === "undefined" ||
+        typeof pdfMake.createPdf !== "function"
+    ) {
+        alert("PDF la bele kria. Favor verifica koneksaun internet no koko fali.");
+        return;
+    }
+
+    let data;
+
+    try {
+        const jsonElement = document.getElementById("po-pdf-data");
+        data = JSON.parse(jsonElement.textContent);
+    } catch (error) {
+        console.error("La konsege lee dadus PO ba PDF:", error);
+        alert("Dadus PO la bele lee. Favor atualiza pajina no koko fali.");
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML =
+        '<i class="fas fa-spinner fa-spin me-1"></i> Prepara PDF...';
+
+    const bodyTable = [
+        [
+            { text: "No", style: "tableHeader", alignment: "center" },
+            { text: "Naran Produtu", style: "tableHeader" },
+            { text: "Kuantidade", style: "tableHeader", alignment: "center" },
+            { text: "Folin Unitariu ($)", style: "tableHeader", alignment: "right" },
+            { text: "Subtotal ($)", style: "tableHeader", alignment: "right" }
+        ]
+    ];
+
+    data.items.forEach(function(item) {
+        bodyTable.push([
+            { text: String(item.no), alignment: "center" },
+            { text: String(item.produtu) },
+            { text: String(item.kuantidade), alignment: "center" },
+            { text: String(item.folin), alignment: "right" },
+            { text: String(item.subtotal), alignment: "right" }
+        ]);
+    });
+
+    if (data.items.length === 0) {
+        bodyTable.push([
+            {
+                text: "Sei la iha item iha Purchase Order.",
+                colSpan: 5,
+                alignment: "center",
+                color: "gray"
+            },
+            {},
+            {},
+            {},
+            {}
+        ]);
+    }
+
+    const statusLabels = {
+        "DRAFT": "Draft",
+        "APPROVE": "Aprova Ona",
+        "RECEIVE": "Sasan To'o Ona",
+        "CANCEL": "Kansela"
+    };
+
+    const statusLabel = statusLabels[data.status] || data.status || "La defini";
+
+    const docDefinition = {
+        pageSize: "A4",
+        pageOrientation: "portrait",
+        pageMargins: [30, 30, 30, 35],
+
+        content: [
+            {
+                text: "PURCHASE ORDER (PO)",
+                fontSize: 18,
+                bold: true,
+                alignment: "center"
+            },
+            {
+                text: "POS INVENTORY SYSTEM",
+                fontSize: 10,
+                color: "gray",
+                alignment: "center",
+                margin: [0, 0, 0, 15]
+            },
+
+            {
+                table: {
+                    widths: ["20%", "30%", "20%", "30%"],
+                    body: [
+                        [
+                            {
+                                text: "Informasaun Nota: " + data.no_po,
+                                bold: true,
+                                colSpan: 4,
+                                fillColor: "#343a40",
+                                color: "white"
+                            },
+                            {},
+                            {},
+                            {}
+                        ],
+                        [
+                            { text: "Fornesedor", bold: true },
+                            ": " + data.fornesedor,
+                            { text: "Status PO", bold: true },
+                            ": " + statusLabel
+                        ],
+                        [
+                            { text: "Data Order", bold: true },
+                            ": " + data.data_order,
+                            { text: "Total Folin", bold: true },
+                            ": $ " + data.total_folin
+                        ],
+                        [
+                            { text: "Data Hein", bold: true },
+                            ": " + data.data_hein,
+                            { text: "Data Kriasaun", bold: true },
+                            ": " + data.data_kriasaun
+                        ]
+                    ]
+                },
+                layout: "lightHorizontalLines",
+                margin: [0, 0, 0, 15]
+            },
+
+            {
+                text: "Lista Produtu / Item Sasan ba Fornesedor",
+                bold: true,
+                margin: [0, 0, 0, 5]
+            },
+
+            {
+                table: {
+                    headerRows: 1,
+                    widths: ["8%", "37%", "15%", "20%", "20%"],
+                    body: bodyTable
+                },
+                layout: "lightHorizontalLines",
+                margin: [0, 0, 0, 10]
+            },
+
+            {
+                table: {
+                    widths: ["75%", "25%"],
+                    body: [
+                        [
+                            {
+                                text: "Total Hamutuk:",
+                                bold: true,
+                                alignment: "right"
+                            },
+                            {
+                                text: "$ " + data.total_folin,
+                                bold: true,
+                                alignment: "right",
+                                color: "green"
+                            }
+                        ]
+                    ]
+                },
+                layout: "noBorders",
+                margin: [0, 0, 0, 30]
+            },
+
+            {
+                columns: [
+                    {
+                        text: "Fornesedor / Sales\n\n\n(___________________)",
+                        alignment: "center"
+                    },
+                    {
+                        text: "Husi Loja POS Inventory\n\n\n(" + data.username + ")",
+                        alignment: "center"
+                    }
+                ],
+                columnGap: 20
+            }
+        ],
+
+        defaultStyle: {
+            fontSize: 9
+        },
+
+        styles: {
+            tableHeader: {
+                bold: true,
+                fillColor: "#f1f3f5",
+                color: "black"
+            }
+        },
+
+        footer: function(currentPage, pageCount) {
+            return {
+                text: "Purchase Order - Pajina " + currentPage + " / " + pageCount,
+                alignment: "center",
+                fontSize: 8,
+                color: "gray",
+                margin: [0, 10, 0, 0]
+            };
+        }
+    };
+
+    try {
+        const filename = "Purchase_Order_" +
+            String(data.no_po || "PO").replace(/[^a-zA-Z0-9_-]/g, "_") +
+            ".pdf";
+
+        pdfMake.createPdf(docDefinition).download(filename, function() {
+            btn.disabled = false;
+            btn.innerHTML =
+                '<i class="fas fa-file-download me-1"></i> Download PDF Nota PO';
+        });
+
+        // Fallback ba browser ne'ebé la bolu callback.
+        setTimeout(function() {
+            btn.disabled = false;
+            btn.innerHTML =
+                '<i class="fas fa-file-download me-1"></i> Download PDF Nota PO';
+        }, 3000);
+
+    } catch (error) {
+        console.error("Erru bainhira kria PDF:", error);
+        alert("PDF la konsege kria. Favor koko fali.");
+
+        btn.disabled = false;
+        btn.innerHTML =
+            '<i class="fas fa-file-download me-1"></i> Download PDF Nota PO';
+    }
+}
+</script>
+
+<style>
+@media print {
+    .d-print-none {
+        display: none !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    #pdfContent {
+        box-shadow: none !important;
+        border: 0 !important;
+    }
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">{{ title }}</h1>
+    
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-boxes me-1"></i> Dadus Stock Agora</span>
+            <button onclick="window.print()" class="btn btn-light btn-sm"><i class="fas fa-print me-1"></i> Print Relatorio</button>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>No</th>
+                        <th class="text-start">Naran Produtu</th>
+                        <th>Stok Agora</th>
+                        <th>Folin Sosa ($)</th>
+                        <th>Folin Faan ($)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in data %}
+                    <tr>
+                        <td class="text-center" style="width: 5%;">{{ forloop.counter }}</td>
+                        <td>{{ p.naran }}</td>
+                        <td class="text-center fw-bold {% if p.stok_agora <= 5 %}text-danger{% else %}text-success{% endif %}">
+                            {{ p.stok_agora }}
+                        </td>
+                        <td class="text-end">$ {{ p.folin_sosa }}</td>
+                        <td class="text-end">$ {{ p.folin_faan }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Dadus la iha (Data kosong)</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

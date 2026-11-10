@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+  
+  <!-- BANNER HEADER & ACTION UTAMA KASIR -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden" style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);">
+    <div class="card-body p-4">
+      <div class="row align-items-center">
+        <div class="col-lg-7 mb-3 mb-lg-0">
+          <div class="d-flex align-items-center">
+            <div class="bg-warning bg-opacity-25 p-3 rounded-4 me-3 text-warning">
+              <i class="fas fa-cash-register fa-2x"></i>
+            </div>
+            <div>
+              <h2 class="fw-bold text-dark mb-1">Dashboard Kasir</h2>
+              <p class="text-muted mb-0">
+                <strong class="text-dark">{{ request.user.username|title }}</strong>! Klik tombol iha karuk hodi hahu faan sasan ohin nian.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5 text-lg-end">
+          <a href="{% url 'add_penjualan' %}" class="btn btn-warning btn-lg fw-bold text-dark px-4 py-3 shadow-sm w-100 w-lg-auto" style="border-radius: 14px; font-size: 1.1rem;">
+            <i class="fas fa-shopping-cart me-2"></i> LOKE KASIR / FAAN SASAN
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO SHIFT & MODAL LACI -->
+  <div class="row g-3 mb-4">
+    <!-- Status Shift & Laci -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center">
+            <div class="bg-success bg-opacity-10 p-2 rounded-3 me-3 text-success">
+              <i class="fas fa-user-clock fa-lg"></i>
+            </div>
+            <div>
+              <small class="text-muted fw-bold d-block text-uppercase" style="font-size: 0.75rem;">Status Shift & Laci</small>
+              <div class="d-flex align-items-center mt-1">
+                <span class="badge bg-success rounded-pill px-3 py-2"><i class="fas fa-check-circle me-1"></i> SHIFT AKTIF</span>
+                <span class="ms-2 text-dark fw-bold small">({{ jam_login|date:"H:i" }} OTL)</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <form action="{% url 'logout' %}" method="post" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger btn-sm fw-bold px-3 py-2 rounded-3" title="Tutup Shift & Logout">
+                <i class="fas fa-door-closed me-1"></i> Taka Shift
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 🚀 DIUBAH: Menampilkan Shift Kasir & Total Jualan Pribadi Kasir Tersebut -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+        <div class="row align-items-center h-100 text-center text-md-start">
+          <div class="col-6 border-end">
+            <small class="text-muted fw-bold d-block text-uppercase" style="font-size: 0.75rem;">Shift Kasir</small>
+            <h5 class="fw-bold text-primary mb-0 mt-1">{{ nama_shift }}</h5>
+          </div>
+          <div class="col-6 text-end">
+            <small class="text-muted fw-bold d-block text-uppercase" style="font-size: 0.75rem;">Total Pagamentu</small>
+            <h4 class="fw-bold text-success mb-0 mt-1">$ {{ omset_saya|floatformat:2 }}</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RINGKASAN OMSET & TRANSAKSI HARI INI -->
+  <div class="row g-3 mb-4">
+    <!-- Card Total Omset Toko -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm text-white h-100 overflow-hidden" style="background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%); border-radius: 18px;">
+        <div class="card-body p-4 d-flex justify-content-between align-items-center position-relative">
+          <div>
+            <span class="text-uppercase fw-bold opacity-75 small d-block">Qty-Kustu Ohin Nian</span>
+            <h2 class="display-6 fw-bold mb-0 mt-1">$ {{ total_omset|floatformat:2 }}</h2>
+          </div>
+          <div class="bg-white bg-opacity-25 p-3 rounded-4">
+            <i class="fas fa-wallet fa-2x text-white"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card Total Transaksi Toko -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm text-white h-100 overflow-hidden" style="background: linear-gradient(135deg, #198754 0%, #157347 100%); border-radius: 18px;">
+        <div class="card-body p-4 d-flex justify-content-between align-items-center position-relative">
+          <div>
+            <span class="text-uppercase fw-bold opacity-75 small d-block">Pagamentu Susesu</span>
+            <h2 class="display-6 fw-bold mb-0 mt-1">{{ total_transaksi }} <span class="fs-4 fw-normal">Nota</span></h2>
+          </div>
+          <div class="bg-white bg-opacity-25 p-3 rounded-4">
+            <i class="fas fa-receipt fa-2x text-white"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABEL TRANSAKSI TERAKHIR HARI INI -->
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 bg-white">
+    <div class="card-header bg-white fw-bold py-3 px-4 d-flex justify-content-between align-items-center border-bottom">
+      <span class="text-dark fs-6"><i class="fas fa-history text-warning me-2"></i>5 Pagamentu Ohin-loron Nian</span>
+      <span class="badge bg-light text-dark border px-3 py-2"><i class="fas fa-sync-alt fa-spin me-1 text-primary"></i> Realtime</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 table-hover">
+        <thead class="table-light">
+          <tr>
+            <th class="py-3 px-4">No. Nota</th>
+            <th class="py-3">Oras (Jam)</th>
+            <th class="py-3">Kasir / Shift</th>
+            <th class="py-3">Customer</th>
+            <th class="py-3">Total ($)</th>
+            <th class="py-3 text-center" style="width: 140px;">Aksaun</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in transaksi_terakhir %}
+          <tr>
+            <td class="fw-bold text-primary px-4">#{{ item.no_penjualan|default:item.id }}</td>
+            <td class="text-muted small fw-medium">{{ item.data_penjualan|date:"H:i" }} OTL</td>
+            <td>
+              <span class="badge bg-secondary bg-opacity-10 text-secondary border px-2 py-1">
+                <i class="fas fa-user-shield me-1"></i> {{ item.user.username|default:request.user.username|title }}
+              </span>
+            </td>
+            <td class="fw-medium text-dark">{{ item.customer.naran|default:"Cash / Geral" }}</td>
+            <td class="fw-bold text-success fs-6">$ {{ item.total_folin|floatformat:2 }}</td>
+            <td class="text-center">
+              {% if item.invoice %}
+                <a href="{% url 'invoice_detail' item.invoice.id %}" class="btn btn-sm btn-outline-primary px-3 rounded-3" target="_blank" title="Print Invoice">
+                  <i class="fas fa-print me-1"></i> Print
+                </a>
+              {% else %}
+                <button onclick="window.print()" class="btn btn-sm btn-outline-secondary px-3 rounded-3" title="Print Struk">
+                  <i class="fas fa-print me-1"></i> Print
+                </button>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">
+              <i class="fas fa-inbox fa-3x mb-3 d-block text-black-50"></i>
+              Seidauk iha transakaun ne'ebé rejistradu ohin nian.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

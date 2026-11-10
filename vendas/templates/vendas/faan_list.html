@@ -1,0 +1,770 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    /* Estilu jerál pájina */
+    .sales-page {
+        padding-top: 24px;
+        padding-bottom: 35px;
+    }
+
+    /* Header pájina */
+    .sales-page-header {
+        background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 22px 24px;
+        margin-bottom: 22px;
+    }
+
+    .sales-header-icon {
+        width: 58px;
+        height: 58px;
+        min-width: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        background: linear-gradient(135deg, #dbeafe, #eff6ff);
+        color: #2563eb;
+        font-size: 25px;
+    }
+
+    .sales-page-title {
+        font-size: 23px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 4px;
+    }
+
+    .sales-page-subtitle {
+        font-size: 13px;
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    .sales-total-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 30px;
+        background: #e0e7ff;
+        color: #3730a3;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    /* Card tabela */
+    .sales-card {
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        background: #ffffff;
+    }
+
+    .sales-card-header {
+        background: #ffffff;
+        padding: 18px 22px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .sales-card-title {
+        color: #1e293b;
+        font-size: 15px;
+        font-weight: 750;
+        margin-bottom: 3px;
+    }
+
+    .sales-card-description {
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 0;
+    }
+
+    /* Tabela transaksaun */
+    .sales-table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .sales-table thead th {
+        background: #212529;
+        color: #ffffff;
+        white-space: nowrap;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 15px 12px;
+        vertical-align: middle;
+    }
+
+    .sales-table tbody td {
+        padding: 13px 12px;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .sales-table tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    .sales-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    .sale-number {
+        color: #2563eb;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .customer-name {
+        color: #334155;
+        font-weight: 600;
+    }
+
+    .product-line {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 7px 0;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .product-line i {
+        color: #64748b;
+        font-size: 11px;
+    }
+
+    .quantity-badge {
+        display: inline-block;
+        background: #eef2f7;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 5px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        margin: 3px 0;
+        white-space: nowrap;
+    }
+
+    .payment-badge {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 6px 11px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .total-amount {
+        color: #15803d;
+        font-size: 14px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    /* Imajen produtu */
+    .product-photo {
+        width: 42px;
+        height: 42px;
+        object-fit: cover;
+        border-radius: 9px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+    }
+
+    .product-photo-empty {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: auto;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #94a3b8;
+    }
+
+    /* Botão aksaun */
+    .sales-action {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        white-space: nowrap;
+    }
+
+    .sales-action .btn {
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 6px 10px;
+    }
+
+    .sales-action .btn i {
+        margin-right: 3px;
+    }
+
+    /* Modal konfirmasaun hamoos */
+    .delete-modal-content {
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #ffffff;
+    }
+
+    .delete-warning-icon {
+        width: 67px;
+        height: 67px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: -48px auto 17px auto;
+        position: relative;
+        background: #ffffff;
+        border: 2px solid #fef08a;
+        border-radius: 17px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.10);
+        color: #d97706;
+        font-size: 27px;
+    }
+
+    .delete-warning-banner {
+        background: #facc15;
+        color: #1e293b;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 22px;
+        box-shadow: inset 0 2px 4px rgba(255,255,255,0.4);
+    }
+
+    .delete-warning-banner h5 {
+        font-size: 19px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .delete-warning-banner p {
+        font-size: 13px;
+        line-height: 1.5;
+        margin-bottom: 0;
+    }
+
+    .delete-modal-btn {
+        border-radius: 11px;
+        width: 125px;
+        padding: 9px 12px;
+        font-weight: 700;
+    }
+
+    /* Mensajen notifikasaun */
+    .sales-alert {
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    /* Ekran ki'ik */
+    @media (max-width: 768px) {
+        .sales-page {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .sales-page-header {
+            padding: 17px;
+        }
+
+        .sales-page-title {
+            font-size: 19px;
+        }
+
+        .sales-header-icon {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            font-size: 21px;
+        }
+
+        .sales-table thead th,
+        .sales-table tbody td {
+            padding: 10px 8px;
+        }
+    }
+</style>
+
+
+<div class="container-fluid px-4 sales-page">
+
+    <!-- Header pájina -->
+    <div class="sales-page-header shadow-sm">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="sales-header-icon shadow-sm">
+                    <i class="fas fa-cash-register"></i>
+                </div>
+
+                <div>
+                    <h2 class="sales-page-title">
+                        Dadus Faan
+                    </h2>
+
+                    <p class="sales-page-subtitle">
+                        Lista transaksaun faan ne'ebé rejista ona iha sistema.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="sales-total-badge">
+                <i class="fas fa-receipt"></i>
+                Total: {{ data|length }} transaksaun
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Mensajen notifikasaun -->
+    {% if messages %}
+        {% for message in messages %}
+
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm fw-bold mb-3 sales-alert"
+                 role="alert">
+
+                <i class="fas {% if message.tags == 'error' %}fa-exclamation-triangle{% else %}fa-check-circle{% endif %} me-2"></i>
+
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Taka">
+                </button>
+
+            </div>
+
+        {% endfor %}
+    {% endif %}
+
+
+    <!-- Card no tabela transaksaun -->
+    <div class="card sales-card shadow-sm">
+
+        <div class="sales-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+            <div>
+                <h6 class="sales-card-title">
+                    <i class="fas fa-list-alt text-primary me-2"></i>
+                    Lista Transaksaun Faan
+                </h6>
+
+                <p class="sales-card-description">
+                    Hatudu no buka dadus transaksaun iha sistema.
+                </p>
+            </div>
+
+            <span class="badge bg-light text-dark border px-3 py-2">
+                <i class="fas fa-database me-1 text-primary"></i>
+                Dadus Transaksaun
+            </span>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table id="datatablesSimple"
+                       class="table table-bordered table-striped table-hover align-middle text-center sales-table">
+
+                    <!-- Naran koluna la uza ikon -->
+                    <thead>
+                        <tr>
+                            <th width="5%">No.</th>
+                            <th>No. Faan</th>
+                            <th>Customer</th>
+                            <th class="text-start">Produtu</th>
+                            <th>Kuantidade</th>
+                            <th>Metodu Pagamentu</th>
+                            <th>Total Osan</th>
+                            <th width="10%">Imajen</th>
+                            <th width="18%">Aksaun</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for i in data %}
+
+                        <tr>
+
+                            <!-- Numeru transaksaun -->
+                            <td class="text-muted fw-semibold">
+                                {{ forloop.counter }}
+                            </td>
+
+
+                            <!-- Numeru faan -->
+                            <td>
+                                <span class="sale-number">
+                                    {{ i.no_penjualan }}
+                                </span>
+                            </td>
+
+
+                            <!-- Customer -->
+                            <td class="text-start">
+
+                                {% if i.customer %}
+
+                                    <div class="customer-name">
+                                        <i class="fas fa-user-circle text-secondary me-1"></i>
+                                        {{ i.customer.naran }}
+                                    </div>
+
+                                {% else %}
+
+                                    <span class="text-muted small">
+                                        Customer Geral
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Lista produtu -->
+                            <td class="text-start">
+
+                                {% for item in i.item_penjualan.all %}
+
+                                    <div class="product-line">
+                                        <i class="fas fa-cube"></i>
+                                        {{ item.produtu.naran }}
+                                    </div>
+
+                                {% empty %}
+
+                                    <span class="text-muted small">
+                                        La iha produtu
+                                    </span>
+
+                                {% endfor %}
+
+                            </td>
+
+
+                            <!-- Kuantidade -->
+                            <td>
+
+                                {% for item in i.item_penjualan.all %}
+
+                                    <span class="quantity-badge">
+                                        {{ item.kuantidade }} unidade
+                                    </span>
+
+                                {% empty %}
+
+                                    <span class="text-muted">0</span>
+
+                                {% endfor %}
+
+                            </td>
+
+
+                            <!-- Metodu pagamentu -->
+                            <td>
+
+                                {% if i.metode_pagamentu == "CASH" %}
+
+                                    <span class="payment-badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
+                                      <i class="fas fa-money-bill-wave me-1"></i>
+                                      CASH
+                                    </span>
+                                {% else %}
+
+                                    <span class="payment-badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
+                                        Transferénsia
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Total osan -->
+                            <td>
+                                <span class="total-amount">
+                                    $ {{ i.total_folin|floatformat:2 }}
+                                </span>
+                            </td>
+
+
+                            <!-- Foto produtu -->
+                            <td>
+
+                                <div class="d-flex flex-column align-items-center gap-2">
+
+                                    {% for item in i.item_penjualan.all %}
+
+                                        <div class="my-1">
+
+                                            {% if item.produtu.foto %}
+
+                                                <img
+                                                    src="{{ item.produtu.foto.url }}"
+                                                    alt="{{ item.produtu.naran }}"
+                                                    class="product-photo"
+                                                >
+
+                                            {% elif item.produtu.image %}
+
+                                                <img
+                                                    src="{{ item.produtu.image.url }}"
+                                                    alt="{{ item.produtu.naran }}"
+                                                    class="product-photo"
+                                                >
+
+                                            {% else %}
+
+                                                <div class="product-photo-empty">
+                                                    <i class="fas fa-box"></i>
+                                                </div>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    {% empty %}
+
+                                        <span class="text-muted small">-</span>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- Aksaun -->
+                            <td>
+
+                                <div class="sales-action">
+
+                                    <!-- Haree fatura -->
+                                    <a href="{% url 'invoice_list' %}"
+                                       class="btn btn-sm btn-info text-white"
+                                       title="Haree fatura">
+
+                                        <i class="fas fa-file-invoice"></i>
+                                        Invoice
+
+                                    </a>
+
+
+                                    <!-- Hamoos ba Administrador de'it -->
+                                    {% if user.is_superuser %}
+
+                                        <a href="#"
+                                           onclick="bukaModalDelete('{% url 'delete_penjualan' i.pk %}'); return false;"
+                                           class="btn btn-sm btn-danger"
+                                           title="Hamoos transaksaun">
+
+                                            <i class="fas fa-trash-alt"></i>
+
+                                        </a>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+
+                                <div class="text-muted">
+
+                                    <i class="fas fa-inbox fa-3x mb-3 d-block text-secondary opacity-50"></i>
+
+                                    <h6 class="fw-bold">
+                                        Seidauk iha transaksaun faan
+                                    </h6>
+
+                                    <p class="small mb-0">
+                                        Dadus transaksaun sei mosu iha ne'e bainhira rejista ona.
+                                    </p>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Modal konfirmasaun hamoos -->
+<div class="modal fade"
+     id="deleteModal"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content delete-modal-content shadow-lg"
+             style="padding: 10px;">
+
+            <!-- Formulario hamoos ho POST no CSRF -->
+            <form id="formConfirmDelete" method="POST">
+
+                {% csrf_token %}
+
+                <div class="modal-body text-center px-4 py-4 position-relative">
+
+                    <!-- Símbolu avizu -->
+                    <div class="delete-warning-icon">
+                        <i class="fas fa-triangle-exclamation"></i>
+                    </div>
+
+
+                    <!-- Mensajen konfirmasaun -->
+                    <div class="delete-warning-banner">
+
+                        <h5>
+                            <i class="fas fa-shield-alt me-1"></i>
+                            Atensaun!
+                        </h5>
+
+                        <p>
+                            Ita hakarak hamoos dadus transaksaun ne'e?
+
+                            Dadus ne'ebé hamoos ona sei labele fila fali.
+                            Favor konfirma uluk molok kontinua.
+                        </p>
+
+                    </div>
+
+
+                    <!-- Botão konfirmasaun -->
+                    <div class="d-flex gap-3 justify-content-center flex-wrap">
+
+                        <button type="button"
+                                class="btn btn-light border delete-modal-btn text-secondary"
+                                data-bs-dismiss="modal">
+
+                            <i class="fas fa-times me-1"></i>
+                            Kansela
+
+                        </button>
+
+
+                        <button type="submit"
+                                class="btn btn-dark delete-modal-btn">
+
+                            <i class="fas fa-trash-alt me-1"></i>
+                            Sin, Hamoos
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- JavaScript -->
+
+<script>
+
+// Hatudu modal atu konfirma hamoos transaksaun.
+function bukaModalDelete(deleteUrl) {
+
+    const form = document.getElementById('formConfirmDelete');
+    const modalElement = document.getElementById('deleteModal');
+
+    if (!form || !modalElement || !window.bootstrap) {
+        console.error('Modal ka formulario hamoos la disponivel.');
+        return;
+    }
+
+    // Tau URL transaksaun ne'ebe atu hamoos.
+    form.action = deleteUrl;
+
+    // Hatudu modal konfirmasaun.
+    const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+    modal.show();
+}
+
+
+// Inisializa tabela bainhira pájina karrega ona.
+window.addEventListener('DOMContentLoaded', function () {
+
+    const tabela = document.getElementById('datatablesSimple');
+
+    // Verifika tabela no biblioteca DataTables.
+    if (
+        tabela &&
+        window.simpleDatatables &&
+        window.simpleDatatables.DataTable
+    ) {
+
+        new simpleDatatables.DataTable(tabela, {
+            perPage: 25,
+            perPageSelect: [10, 25, 50, 100, [10000, "Hotu-hotu"]],
+            searchable: true,
+            sortable: true,
+            labels: {
+                placeholder: "Buka transaksaun...",
+                perPage: "Hili liña kada pájina",
+                noRows: "La iha dadus atu hatudu",
+                info: "Hatudu {start} to'o {end} husi {rows} dadus",
+                noResults: "Dadus ne'ebé ita buka la hetan"
+            }
+        });
+
+    }
+
+});
+
+</script>
+
+{% endblock %}
