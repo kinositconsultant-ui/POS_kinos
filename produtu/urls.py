@@ -23,5 +23,4 @@ urlpatterns = [
     # import Excel nian
     path('marka/import/', views.import_marka_view, name='import_marka'),
     path('kategori/import/', views.import_kategori_view, name='import_ktg'),
-    # path('produtu/import/', views.import_produtu_view, name='import_produtu'),
 ]

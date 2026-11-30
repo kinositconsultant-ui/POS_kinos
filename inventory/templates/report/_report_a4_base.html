@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  .rep-page {
+    padding-top: 1.25rem;
+    padding-bottom: 2.5rem;
+  }
+  .rep-sheet {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    padding: 1.75rem;
+    border: 1px solid #e2e8f0;
+  }
+  .rep-letterhead {
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .rep-kpi {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+    padding: 0.9rem 1.1rem;
+  }
+  .rep-table thead th {
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-color: #0f172a;
+    white-space: nowrap;
+  }
+  .rep-table tbody td {
+    font-size: 0.88rem;
+    vertical-align: middle;
+  }
+  .rep-signature-box {
+    display: none;
+  }
+
+  /* =========================================================
+     KONFIGURASAUN KERTAS A4 PAS (PRINT / SAVE AS PDF)
+     ========================================================= */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm 12mm 14mm 12mm;
+    }
+
+    body, html {
+      background: #ffffff !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    /* Subar Sidebar, Navbar, Filter no Butaun sira bainhira halo PDF */
+    nav, header, aside, footer,
+    .sidebar, .navbar, #layoutSidenav_nav, .sb-sidenav,
+    .no-print {
+      display: none !important;
+    }
+
+    #layoutSidenav_content, main, .container-fluid, .rep-page {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .rep-sheet {
+      box-shadow: none !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+    }
+
+    .table-responsive {
+      overflow: visible !important;
+    }
+
+    .rep-table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+    }
+
+    .rep-table th, .rep-table td {
+      padding: 6px 8px !important;
+      font-size: 9.5pt !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+
+    .rep-table thead th {
+      background-color: #0f172a !important;
+      color: #ffffff !important;
+    }
+
+    tr {
+      page-break-inside: avoid;
+    }
+
+    .rep-signature-box {
+      display: flex !important;
+      justify-content: space-between;
+      margin-top: 28px;
+      page-break-inside: avoid;
+    }
+  }
+</style>
+
+<main class="rep-page">
+  <div class="container-fluid px-4">
+    <!-- Barra Asaun (Subar iha PDF) -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 no-print">
+      <div>
+        <div class="text-uppercase small fw-bold text-primary mb-1" style="letter-spacing: 0.08em;">
+          <i class="fas fa-file-chart-column me-1"></i> Sentru Relatóriu Sistema
+        </div>
+        <h3 class="fw-bold mb-1">{{ title }}</h3>
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Painél Prinsipál</a></li>
+          <li class="breadcrumb-item active">{{ title }}</li>
+        </ol>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}export=excel"
+           class="btn btn-success rounded-3 px-3 py-2 fw-semibold shadow-sm">
+          <i class="fas fa-file-excel me-1"></i> Exporta Excel (.xlsx)
+        </a>
+        <button type="button"
+                onclick="window.print()"
+                class="btn btn-danger rounded-3 px-3 py-2 fw-semibold shadow-sm">
+          <i class="fas fa-file-pdf me-1"></i> Download / Imprime PDF (A4)
+        </button>
+      </div>
+    </div>
+
+    <!-- Filtru (Subar iha PDF) -->
+    {% block report_filter %}{% endblock %}
+
+    <!-- Folha Relatóriu A4 -->
+    <div class="rep-sheet">
+      <!-- Kop Relatóriu -->
+      <div class="rep-letterhead d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+          <h4 class="fw-bold text-uppercase mb-1" style="color: #0f172a;">{{ title }}</h4>
+          <div class="small text-muted">
+            {% block report_period %}Sistema POS &amp; Inventáriu{% endblock %}
+          </div>
+        </div>
+        <div class="text-md-end small text-muted">
+          <div><strong>Data Imprime:</strong> {{ printed_at|date:"d/m/Y H:i" }}</div>
+          <div><strong>Utilizadór:</strong> {{ request.user.get_full_name|default:request.user.username }}</div>
+          <div><strong>Formatu:</strong> A4 Ofisiál</div>
+        </div>
+      </div>
+
+      <!-- Konteúdu Relatóriu -->
+      {% block report_body %}{% endblock %}
+
+      <!-- Asinatura ba PDF A4 -->
+      <div class="rep-signature-box small text-center">
+        <div style="width: 200px;">
+          <div class="mb-5">Prepara husi,</div>
+          <div class="border-top border-dark pt-1 fw-semibold">
+            {{ request.user.get_full_name|default:request.user.username }}
+          </div>
+        </div>
+        <div style="width: 200px;">
+          <div class="mb-5">Aprova husi (Jerente / Admin),</div>
+          <div class="border-top border-dark pt-1 fw-semibold">( ........................................ )</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

@@ -1,7 +1,10 @@
 from django import forms
 from django.forms import inlineformset_factory
-from .models import PurchaseOrder, PurchaseOrderItem, Fornesedor
+
 from produtu.models import *  # Mengambil master produk dari aplikasi produtu
+
+from .models import Fornesedor, PurchaseOrder, PurchaseOrderItem
+
 
 class PurchaseOrderForm(forms.ModelForm):
     class Meta:

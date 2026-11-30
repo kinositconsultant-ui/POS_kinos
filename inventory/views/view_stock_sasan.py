@@ -1,7 +1,9 @@
-from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-from django.db.models import Sum, F
-from produtu.models import Produtu, Kategoria, Marka
+from django.db.models import F, Sum
+from django.shortcuts import render
+
+from produtu.models import Kategoria, Marka, Produtu
+
 
 @login_required
 def stock_sasan_view(request):

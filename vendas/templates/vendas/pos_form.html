@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-<!-- 🚀 TAMBAHAN CSS UNTUK DARK MODE -->
+<!-- 🚀 TAMBAHAN CSS UNTUK DARK MODE & DROPDOWN -->
 <style>
     body.dark-mode {
         background-color: #789788 !important;
@@ -30,6 +30,18 @@
     }
     body.dark-mode .breadcrumb-item a {
         color: #ffc107 !important;
+    }
+    #posForm .input-group > select.form-select,
+    #posForm .input-group > select.form-control {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: 1%;
+        color: #212529 !important;
+        background-color: #ffffff !important;
+    }
+    #posForm select option {
+        color: #212529 !important;
+        background-color: #ffffff !important;
     }
 </style>
 
@@ -215,7 +227,7 @@
                             </div>
                         </div>
 
-                        <!-- DATA CUSTOMER & METODE PAGAMENTU -->
+                        <!-- DADUS CUSTOMER & METODE PAGAMENTU -->
                         <div class="row mb-3">
                             <div class="col-md-7 mb-2 mb-md-0">
                                 <label class="form-label fw-bold small">Customer</label>
@@ -223,7 +235,7 @@
                                     <span class="input-group-text"><i class="fas fa-user"></i></span>
                                     {{ form.customer }}
                                 </div>
-                                <small class="text-muted">Hamamuk se Custumer sosa ho Cash</small>
+                                <small class="text-muted">Hamamuk se customer jeral</small>
                             </div>
                             <div class="col-md-5">
                                 <label class="form-label fw-bold small">Metodu pagamentu</label>
@@ -231,6 +243,7 @@
                                     <span class="input-group-text"><i class="fas fa-credit-card"></i></span>
                                     {{ form.metode_pagamentu }}
                                 </div>
+                                <small class="text-muted">Hamamuk se sosa ho Cash</small>
                             </div>
                         </div>
 
@@ -661,7 +674,7 @@
             }
         });
 
-        const customerSelect = document.querySelector("select[name*='customer']") || document.querySelector("select[name*='customer']");
+        const customerSelect = document.querySelector("select[name*='customer']");
         const customerName = customerSelect && customerSelect.selectedIndex >= 0 && customerSelect.value ? customerSelect.options[customerSelect.selectedIndex].text : "Cash / Umum";
 
         const now = new Date();
@@ -716,7 +729,7 @@
                 </tr>
             `;
         } else {
-            holds.forEach((h, index) => {
+            holds.forEach((h) => {
                 const totalItemCount = h.items.reduce((sum, item) => sum + item.qty, 0);
                 const tr = document.createElement("tr");
                 tr.innerHTML = `
@@ -820,7 +833,6 @@
                 const modalInstance = bootstrap.Modal.getInstance(modalEl);
 
                 if (holds.length === 0) {
-                    // Jika data habis, tutup modal dan bersihkan sisa backdrop agar tidak mentok
                     if (modalInstance) {
                         modalInstance.hide();
                     }
@@ -831,7 +843,6 @@
                         document.body.style.removeProperty('padding-right');
                     }, 200);
                 } else {
-                    // Refresh isi tabel modal jika masih ada data lain
                     bukaModalHold();
                 }
             }

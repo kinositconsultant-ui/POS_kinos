@@ -11248,3 +11248,96 @@ body {
   color: #ffffff !important;
   border-color: #373b3e !important;
 }
+
+/* ============================ */
+/* =========SIDEBAR============ */
+/* ============================ */
+
+/* ==================================
+   PROFESSIONAL SIDEBAR
+================================== */
+
+.sb-sidenav-dark {
+    background: #172B3A;
+}
+
+.sidebar-brand {
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 10px;
+}
+
+.sb-sidenav-dark .sb-sidenav-menu-heading {
+    color: #91A4B5;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    padding: 22px 16px 8px;
+    text-transform: uppercase;
+}
+
+.sb-sidenav-dark .nav-link {
+    color: #C4D0DA;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 11px 16px;
+    margin: 2px 10px;
+    border-radius: 7px;
+    transition: all 0.2s ease;
+}
+
+.sb-sidenav-dark .nav-link:hover {
+    color: #FFFFFF;
+    background: rgba(255,255,255,0.08);
+}
+
+.sb-sidenav-dark .nav-link.active {
+    color: #FFFFFF;
+    background: #16794B;
+    font-weight: 600;
+}
+
+.sb-sidenav-dark .sb-nav-link-icon {
+    color: #8FA5B8;
+    width: 25px;
+}
+
+.sb-sidenav-dark .nav-link.active .sb-nav-link-icon {
+    color: #FFFFFF;
+}
+
+.sb-sidenav-menu-nested .nav-link {
+    font-size: 12px;
+    padding: 9px 12px 9px 20px;
+    margin-left: 20px;
+}
+
+.sb-sidenav-menu-nested .nav-link.active {
+    background: rgba(22,121,75,0.25);
+    color: #FFFFFF;
+    border-left: 3px solid #39C58A;
+    border-radius: 0 6px 6px 0;
+}
+
+.sb-sidenav-collapse-arrow {
+    margin-left: auto;
+}
+
+.sb-sidenav-footer {
+    background: #10212E;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 15px;
+}
+
+.logout-button {
+    border: none;
+    background: rgba(220,53,69,0.15);
+    color: #FF8585;
+    padding: 9px 11px;
+    border-radius: 7px;
+    transition: 0.2s;
+}
+
+.logout-button:hover {
+    background: #DC3545;
+    color: #FFFFFF;
+}

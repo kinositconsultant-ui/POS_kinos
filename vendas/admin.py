@@ -1,8 +1,9 @@
 from django.contrib import admin
+
 from produtu.models import *
-from .models import (
-    Customer, Penjualan, PenjualanItem, Invoice
-)
+
+from .models import Customer, Invoice, Penjualan, PenjualanItem
+
 
 # ==============================================================================
 # 1. MANAGEMENT INLINE

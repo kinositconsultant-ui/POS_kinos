@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<main class="user-list-page">
+  <div class="container-fluid px-4">
+    <!-- Header & Breadcrumb -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <div>
+        <div class="text-uppercase small fw-bold text-primary mb-1" style="letter-spacing: 0.08em;">
+          <i class="fas fa-user-shield me-1"></i> System Administration
+        </div>
+        <h3 class="fw-bold mb-1">Maneja Dadus Utilizadór</h3>
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Dashboard</a></li>
+          <li class="breadcrumb-item active">Utilizadór</li>
+        </ol>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'account:user_create' %}"
+           class="btn btn-primary rounded-3 px-3 fw-semibold shadow-sm">
+          <i class="fas fa-user-plus me-1"></i> Aumenta User Foun
+        </a>
+      </div>
+    </div>
+
+    <!-- Alert Messages -->
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+          <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %} me-2"></i>
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- Ringkasan Cepat -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-4">
+        <div class="stat-mini-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-primary-subtle text-primary">
+            <i class="fas fa-users"></i>
+          </div>
+          <div>
+            <div class="text-muted small fw-medium">Total Utilizadór</div>
+            <div class="fs-5 fw-bold text-dark">{{ users|length }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-4">
+        <div class="stat-mini-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-success-subtle text-success">
+            <i class="fas fa-user-check"></i>
+          </div>
+          <div>
+            <div class="text-muted small fw-medium">Konta Ativu</div>
+            <div class="fs-5 fw-bold text-dark" id="activeUsersCount">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-12 col-xl-4">
+        <div class="stat-mini-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-info-subtle text-info">
+            <i class="fas fa-user-tag"></i>
+          </div>
+          <div>
+            <div class="text-muted small fw-medium">Role Disponível</div>
+            <div class="fs-5 fw-bold text-dark">{{ roles|length }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card Tabel Utama -->
+    <div class="card user-hero-card">
+      <div class="user-hero-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="fw-bold">
+          <i class="fas fa-table me-2"></i> Lista Utilizadór Sistema
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <div class="input-group input-group-sm" style="width: 220px;">
+            <span class="input-group-text bg-white border-0 text-muted">
+              <i class="fas fa-search"></i>
+            </span>
+            <input type="search"
+                   id="userSearchInput"
+                   class="form-control border-0"
+                   placeholder="Buka username / email...">
+          </div>
+
+          <select id="roleFilterSelect" class="form-select form-select-sm border-0" style="width: 160px;">
+            <option value="">Hotu-hotu Role</option>
+            {% for role in roles %}
+              <option value="{{ role.name|lower }}">{{ role.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="card-body p-4 bg-white">
+        <div class="table-responsive">
+          <table id="datatablesSimple" class="table table-hover table-bordered align-middle table-modern mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th style="width: 55px;" class="text-center">#</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role / Grupu</th>
+                <th>Estadu Konta</th>
+                <th class="text-center" style="width: 135px;">Asaun</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody">
+              {% for u in users %}
+                <tr class="user-row"
+                    data-active="{% if u.is_active %}1{% else %}0{% endif %}"
+                    data-search="{{ u.username|lower }} {{ u.email|default:''|lower }}"
+                    data-roles="{% for group in u.groups.all %}{{ group.name|lower }} {% endfor %}">
+                  <td class="text-center text-muted fw-semibold">{{ forloop.counter }}</td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="user-avatar-badge">{{ u.username|slice:":1" }}</span>
+                      <div>
+                        <div class="fw-bold text-dark">
+                          {{ u.username }}
+                          {% if u.is_superuser %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1">Superuser</span>
+                          {% endif %}
+                        </div>
+                        {% if u.is_staff %}
+                          <small class="text-muted"><i class="fas fa-key me-1"></i>Administrador</small>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ u.email|default:"-" }}</td>
+                  <td>
+                    {% for group in u.groups.all %}
+                      <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-1">
+                        {{ group.name }}
+                      </span>
+                    {% empty %}
+                      <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1">Role la iha</span>
+                    {% endfor %}
+                  </td>
+                  <td>
+                    {% if u.is_active %}
+                      <span class="badge bg-success rounded-pill px-2 py-1">
+                        <i class="fas fa-circle me-1" style="font-size: 0.55rem;"></i>Ativu
+                      </span>
+                    {% else %}
+                      <span class="badge bg-danger rounded-pill px-2 py-1">
+                        <i class="fas fa-circle me-1" style="font-size: 0.55rem;"></i>La Ativu
+                      </span>
+                    {% endif %}
+                  </td>
+                  <td class="text-center">
+                    <div class="d-flex justify-content-center gap-1">
+                      <button type="button"
+                              class="btn btn-sm btn-warning text-white rounded-2"
+                              data-bs-toggle="modal"
+                              data-bs-target="#editUserModal{{ u.id }}"
+                              title="Edita Utilizadór"
+                              aria-label="Edita {{ u.username }}">
+                        <i class="fas fa-edit"></i>
+                      </button>
+
+                      {% if request.user.id != u.id and not u.is_superuser %}
+                        <button type="button"
+                                class="btn btn-sm btn-danger rounded-2 js-delete-user"
+                                data-delete-url="{% url 'account:user_delete' u.id %}"
+                                data-username="{{ u.username }}"
+                                title="Hamos Utilizadór"
+                                aria-label="Hamos {{ u.username }}">
+                          <i class="fas fa-trash-alt"></i>
+                        </button>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="6" class="text-center text-muted py-4">
+                    Seidauk iha utilizadór rejistadu.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL EDIT USER -->
+{% for u in users %}
+<div class="modal fade" id="editUserModal{{ u.id }}" tabindex="-1"
+     aria-labelledby="editUserModalLabel{{ u.id }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content modal-modern-content">
+      <form action="{% url 'account:user_edit' u.id %}" method="post">
+        {% csrf_token %}
+        <div class="modal-modern-header d-flex justify-content-between align-items-center">
+          <h5 class="modal-title fw-bold mb-0" id="editUserModalLabel{{ u.id }}">
+            <i class="fas fa-user-edit me-2"></i>Edita Utilizadór: {{ u.username }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white"
+                  data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body text-start p-4 bg-white">
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="username_edit_{{ u.id }}">Username</label>
+            <input type="text" class="form-control" id="username_edit_{{ u.id }}"
+                   name="username" value="{{ u.username }}" maxlength="150" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="email_edit_{{ u.id }}">Email</label>
+            <input type="email" class="form-control" id="email_edit_{{ u.id }}"
+                   name="email" value="{{ u.email|default:'' }}">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="password_edit_{{ u.id }}">
+              Password Foun
+              <small class="text-muted fw-normal">(Husik mamuk se password nafatin)</small>
+            </label>
+            <input type="password" class="form-control" id="password_edit_{{ u.id }}"
+                   name="password" autocomplete="new-password"
+                   placeholder="Hatama password foun..." minlength="8">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="role_edit_{{ u.id }}">Role</label>
+            <select class="form-select" id="role_edit_{{ u.id }}" name="role_id" required>
+              <option value="">Hili Role...</option>
+              {% for role in roles %}
+                <option value="{{ role.id }}"
+                        {% if role in u.groups.all %}selected{% endif %}>
+                  {{ role.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="p-3 rounded-3 bg-light border">
+            <div class="form-check mb-0">
+              <input class="form-check-input" type="checkbox" name="is_staff"
+                     id="is_staff_edit_{{ u.id }}" value="1"
+                     {% if u.is_staff %}checked{% endif %}>
+              <label class="form-check-label fw-semibold text-dark"
+                     for="is_staff_edit_{{ u.id }}">
+                Permite asesu ba Django Admin site
+              </label>
+              <div class="form-text mb-0">Marka ida-ne'e de'it ba utilizadór ne'ebé presiza asesu Django Admin.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light px-4 py-3">
+          <button type="button" class="btn btn-secondary rounded-3 px-4" data-bs-dismiss="modal">Kansela</button>
+          <button type="submit" class="btn btn-primary rounded-3 px-4 fw-semibold">
+            <i class="fas fa-save me-1"></i>Rai Dadus
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- MODAL KONFIRMA HAMOOS USER -->
+<div class="modal fade" id="deleteModal" tabindex="-1"
+     aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content modal-modern-content bg-white p-2">
+      <form id="deleteUserForm" method="post" action="">
+        {% csrf_token %}
+        <div class="modal-body text-center px-4 py-4">
+          <div style="width:64px;height:64px;background:#fff;border-radius:16px;
+                      display:flex;align-items:center;justify-content:center;
+                      margin:0 auto 16px;box-shadow:0 10px 20px rgba(0,0,0,.08);
+                      border:2px solid #fef08a;">
+            <i class="fas fa-exclamation-triangle text-warning fa-2x"></i>
+          </div>
+
+          <div class="p-4 rounded-4 mb-4" style="background:#facc15;color:#1e293b;">
+            <h4 class="fw-bold mb-2" id="deleteModalLabel">Atensaun!</h4>
+            <p class="mb-0">
+              Ita hakarak hamos utilizadór
+              <span id="namaUserDelete" class="fw-bold"></span>?
+              Asaun ne'e la bele desfaz.
+            </p>
+          </div>
+
+          <div class="d-flex gap-3 justify-content-center">
+            <button type="button" class="btn btn-light border px-4 py-2 rounded-3"
+                    data-bs-dismiss="modal">Kansela</button>
+            <button type="submit" class="btn btn-dark px-4 py-2 rounded-3 fw-semibold">Hamos</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MENSAJE -->
+{% if messages %}
+<div class="modal fade" id="alertModal" tabindex="-1"
+     aria-labelledby="alertModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content modal-modern-content p-2">
+      <div class="modal-body text-center p-4">
+        {% for message in messages %}
+          {% if message.tags == 'success' %}
+            <div class="mb-3 text-success"><i class="fas fa-check-circle fa-3x"></i></div>
+            <h4 class="fw-bold text-dark mb-2" id="alertModalLabel">Susesu!</h4>
+          {% else %}
+            <div class="mb-3 text-warning"><i class="fas fa-exclamation-circle fa-3x"></i></div>
+            <h4 class="fw-bold text-dark mb-2" id="alertModalLabel">Atensaun</h4>
+          {% endif %}
+          <p class="text-secondary mb-3">{{ message }}</p>
+        {% endfor %}
+        <button type="button" class="btn btn-secondary rounded-3 px-4" data-bs-dismiss="modal">Taka</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const deleteModalElement = document.getElementById("deleteModal");
+  const deleteForm = document.getElementById("deleteUserForm");
+  const usernameLabel = document.getElementById("namaUserDelete");
+
+  document.addEventListener("click", function (event) {
+    const button = event.target.closest(".js-delete-user");
+    if (!button || !deleteModalElement || !deleteForm) return;
+
+    deleteForm.action = button.dataset.deleteUrl || "";
+    if (usernameLabel) {
+      usernameLabel.textContent = '"' + (button.dataset.username || "") + '"';
+    }
+
+    if (window.bootstrap && window.bootstrap.Modal) {
+      window.bootstrap.Modal.getOrCreateInstance(deleteModalElement).show();
+    } else {
+      deleteForm.submit();
+    }
+  });
+});
+</script>
+{% endblock %}

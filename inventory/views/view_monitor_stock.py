@@ -1,6 +1,8 @@
 from django.shortcuts import render
-from produtu.models import Produtu
+
 from produtu.form import *
+from produtu.models import Produtu
+
 
 def laporan_stok_kritis(request):
     # Produk yang stoknya menipis (stok 1 sampai 20 pcs)

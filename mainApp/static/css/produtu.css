@@ -1,0 +1,271 @@
+
+/* form nian */
+  .meta-form-page {
+    padding-top: 1.25rem;
+    padding-bottom: 2.5rem;
+  }
+  .meta-shell-card {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+  }
+  .meta-hero-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+    color: #fff;
+    padding: 1.15rem 1.5rem;
+  }
+  .meta-form-card-body .form-label {
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 0.35rem;
+  }
+  .meta-form-card-body .form-control,
+  .meta-form-card-body .form-select {
+    border-radius: 10px;
+    border-color: #cbd5e1;
+    padding: 0.55rem 0.75rem;
+  }
+  .meta-form-card-body .form-control:focus,
+  .meta-form-card-body .form-select:focus {
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 0.2rem rgba(29, 78, 216, 0.14);
+  }
+
+  /* List Produtu nian */
+  .product-inv-page {
+    padding-top: 1.25rem;
+    padding-bottom: 2.5rem;
+  }
+  .inv-kpi-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .inv-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+  }
+  .inv-kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .inv-main-card {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+  }
+  .inv-card-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+    color: #fff;
+    padding: 1.1rem 1.5rem;
+  }
+  .product-thumb {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+  }
+  .product-thumb-placeholder {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    font-size: 0.9rem;
+  }
+  .inv-table thead th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .barcode-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 0.2rem 0.45rem;
+    border-radius: 6px;
+    color: #334155;
+  }
+
+  /* Import Exel nian */
+  .import-page {
+    padding-top: 1.25rem;
+    padding-bottom: 2.5rem;
+  }
+  .import-shell-card {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+  }
+  .import-hero-header {
+    background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+    color: #fff;
+    padding: 1.2rem 1.5rem;
+  }
+  .upload-dropzone {
+    border: 2px dashed #94a3b8;
+    border-radius: 14px;
+    background: #f8fafc;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .upload-dropzone:hover,
+  .upload-dropzone.is-dragover {
+    border-color: #059669;
+    background: #ecfdf5;
+  }
+  .upload-icon-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: #d1fae5;
+    color: #047857;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 0.75rem;
+  }
+  .guide-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #f8fafc;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+  }
+  .column-chip-box {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0.65rem 0.85rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8rem;
+    color: #0f172a;
+    word-break: break-word;
+  }
+
+  /* form produtu */
+  .produtu-form-page {
+    padding-top: 1.25rem;
+    padding-bottom: 2.5rem;
+  }
+  .produtu-shell-card {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+  }
+  .produtu-hero-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+    color: #fff;
+    padding: 1.2rem 1.5rem;
+  }
+  .produtu-section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 0.9rem;
+  }
+  .margin-live-box {
+    border: 1px solid #bbf7d0;
+    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+  }
+  .margin-metric-pill {
+    background: #fff;
+    border: 1px solid #dcfce7;
+    border-radius: 10px;
+    padding: 0.6rem 0.85rem;
+  }
+  .produtu-side-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #f8fafc;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+  }
+  .produtu-side-pill {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+/* Stock Sasan nian */
+
+  .stock-sasan-page {
+    padding-top: 1.25rem;
+    padding-bottom: 2.5rem;
+  }
+  .stock-kpi-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .stock-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+  }
+  .stock-kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .stock-filter-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+  }
+  .stock-table-card {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+  }
+  .stock-hero-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 1.1rem 1.5rem;
+  }
+  .stock-table thead th {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    white-space: nowrap;
+  }

@@ -29,11 +29,11 @@ def edit_marka(request, pk):
         form = FormMarka(request.POST, instance=obj)
         if form.is_valid():
             form.save()
-            messages.success(request, 'Marka hadiha ona!')
+            messages.success(request, 'Marka hadia ona!')
             return redirect('marka_list')
     else:
         form = FormMarka(instance=obj)
-    return render(request, 'forms/form.html', {'form': form, 'title': 'Hadiha Marka'})
+    return render(request, 'forms/form.html', {'form': form, 'title': 'Hadia Marka'})
 
 def delete_marka(request, pk):
     get_object_or_404(Marka, pk=pk).delete()

@@ -2,82 +2,168 @@
 {% load crispy_forms_tags %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <h1 class="mt-4">{{ title }}</h1>
-    <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{% url 'home' %}">Dashboard</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+<style>
+  .pos-form-page {
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
+  }
+  .pos-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .btn-back-top {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    font-weight: 600;
+    font-size: 0.875rem;
+    border-radius: 10px;
+    padding: 0.5rem 1rem;
+    transition: all 0.15s ease;
+  }
+  .btn-back-top:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+  }
+  .pos-form-card {
+    border: none;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+  }
+  .pos-form-card-header {
+    background: linear-gradient(90deg, #0a2472 0%, #1d4ed8 100%);
+    color: #ffffff;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pos-form-pill {
+    background: #ffffff;
+    color: #1d4ed8;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.9rem;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+  .pos-form-body {
+    padding: 2rem 2.25rem;
+  }
+  .pos-form-body .form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #1e293b;
+    margin-bottom: 0.4rem;
+  }
+  .pos-form-body .form-control,
+  .pos-form-body .form-select {
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.95rem;
+    color: #0f172a;
+  }
+  .pos-form-body .form-control:focus,
+  .pos-form-body .form-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.15);
+  }
+  .pos-form-body .form-text {
+    font-size: 0.8rem;
+    color: #64748b;
+  }
+  .btn-cancel-form {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #1e293b;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.55rem 1.25rem;
+  }
+  .btn-cancel-form:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+  .btn-submit-form {
+    background: #1d63ed;
+    border: 1px solid #1d63ed;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.55rem 1.35rem;
+    box-shadow: 0 4px 12px rgba(29, 99, 237, 0.25);
+  }
+  .btn-submit-form:hover {
+    background: #174ec2;
+    border-color: #174ec2;
+    color: #ffffff;
+  }
+</style>
+
+<div class="container-fluid px-4 pos-form-page">
+  <!-- Header Atas + Tombol Fila ba kotuk -->
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <div class="pos-eyebrow mb-1">
+        <i class="fas fa-tag"></i>
+        <span>{{ subtitle|default:"CATALOG CLASSIFICATION" }}</span>
+      </div>
+      <h2 class="fw-bold text-dark mb-1">{{ title }}</h2>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item">
+            <a href="{% url 'home' %}" class="text-decoration-none">Dashboard</a>
+          </li>
+          <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
         </ol>
-    </nav>
-    
-    <!-- Card Container dengan Lebar Terpusat -->
-    <div class="row justify-content-center">
-        <div class="col-xl-6 col-lg-8">
-            <div class="card mb-4 shadow border-0">
-                <!-- Header diberi background warna biru lembut (bg-primary bg-opacity-10) dengan teks dan border biru tegas -->
-                <div class="card-header bg-primary bg-opacity-10 py-3 border-bottom border-primary border-opacity-25">
-                    <span class="text-primary fw-bold">
-                        <i class="fas fa-edit me-1"></i> {{ title }}
-                    </span>
-                </div>
-                <div class="card-body p-4">
-                    <form method="post">
-                        {% csrf_token %}
-                        
-                        <!-- Form Kategori / Marka asli tanpa ada yang diubah -->
-                        {{ form|crispy }}
-                        
-                        <!-- Tombol Aksi -->
-                        <div class="mt-4 d-flex justify-content-end gap-2">
-                            <a href="javascript:history.back()" class="btn btn-secondary px-4">
-                                <i class="fas fa-arrow-left me-1"></i> Kansela
-                            </a>
-                            <button type="submit" class="btn btn-primary px-4">
-                                <i class="fas fa-save me-1"></i> {{ btn|default:"Rai" }}
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
+      </nav>
     </div>
+
+    <a href="javascript:history.back()" class="btn btn-back-top">
+      <i class="fas fa-arrow-left me-1"></i> Fila ba kotuk
+    </a>
+  </div>
+
+  <!-- Card Form Utama -->
+  <div class="row justify-content-center">
+    <div class="col-xl-6 col-lg-7 col-md-9">
+      <div class="card pos-form-card">
+        <div class="pos-form-card-header">
+          <span class="fw-bold d-inline-flex align-items-center gap-2">
+            <i class="fas fa-edit"></i>
+            <span>{{ title }}</span>
+          </span>
+          <span class="pos-form-pill">Formuláriu</span>
+        </div>
+
+        <div class="pos-form-body">
+          <form method="post">
+            {% csrf_token %}
+
+            {{ form|crispy }}
+
+            <div class="mt-4 pt-2 d-flex justify-content-end gap-2">
+              <a href="javascript:history.back()" class="btn btn-cancel-form">
+                <i class="fas fa-arrow-left me-1"></i> Kansela
+              </a>
+              <button type="submit" class="btn btn-submit-form">
+                <i class="fas fa-save me-1"></i> {{ btn|default:"Rai" }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}
-
-
-
-{% comment %} {% extends "base.html" %}
-{% load crispy_forms_tags %} <!-- Pastikan Anda menggunakan ini kalau pakai crispy forms -->
-
-{% block content %}
-<div class="container-fluid px-4">
-    <h1 class="mt-4">{{ title }}</h1>
-    
-    <div class="card mb-4">
-        <div class="card-header">
-            <i class="fas fa-edit me-1"></i>
-            {{ title }}
-        </div>
-        <div class="card-body">
-            <!-- TAG FORM WAJIB ADA AGAR BISA KIRIM DATA -->
-            <form method="post">
-                {% csrf_token %} <!-- PENTING: Harus ada agar tidak error 403 -->
-                
-                {{ form|crispy }} <!-- Ini menampilkan input form Anda -->
-                
-                <div class="mt-4">
-                    <!-- INI TOMBOLNYA -->
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save me-1"></i> Rai
-                    </button>
-                    
-                    <a href="javascript:history.back()" class="btn btn-secondary">
-                        <i class="fas fa-arrow-left me-1"></i> Kansela
-                    </a>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-{% endblock %} {% endcomment %}

@@ -1,350 +1,410 @@
-
 {% extends "base.html" %}
 
 {% block content %}
-<div class="container-fluid px-4">
 
-    <!-- TÍTULU -->
-    <h1 class="mt-4">
-        <i class="fas fa-boxes text-primary me-2"></i>
-        {{ title }}
-    </h1>
+<main class="product-inv-page">
+  <div class="container-fluid px-4">
+    <!-- Top Header & Action -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <div>
+        <div class="text-uppercase small fw-bold text-primary mb-1" style="letter-spacing: 0.08em;">
+          <i class="fas fa-warehouse me-1"></i> Inventory & Catalog Control
+        </div>
+        <h3 class="fw-bold mb-1">
+          <i class="fas fa-boxes text-primary me-2"></i>{{ title }}
+        </h3>
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Dashboard</a></li>
+          <li class="breadcrumb-item active">Produtu</li>
+        </ol>
+      </div>
 
-    <ol class="breadcrumb mb-4">
-        <li class="breadcrumb-item">
-            <a href="{% url 'home' %}">Dashboard</a>
-        </li>
-        <li class="breadcrumb-item active">Produtu</li>
-    </ol>
+      {% if perms.produtu.add_produtu or perms.vendas.add_produtu or request.user.is_superuser %}
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'add_produtu' %}" class="btn btn-primary rounded-3 px-3 py-2 fw-semibold shadow-sm">
+            <i class="fas fa-plus me-1"></i> Aumenta Produtu
+          </a>
+        </div>
+      {% endif %}
+    </div>
 
-    <!-- MENSAJEN SUSESU / WARNING / ERRO -->
+    <!-- Alert Messages -->
     {% if messages %}
-        {% for message in messages %}
-            <div class="alert
-                {% if 'error' in message.tags %}
-                    alert-danger
-                {% elif 'warning' in message.tags %}
-                    alert-warning
-                {% else %}
-                    alert-success
-                {% endif %}
-                alert-dismissible fade show mb-4 shadow-sm"
-                role="alert"
-                style="border-radius: 12px;">
-
-                {% if 'error' in message.tags %}
-                    <i class="fas fa-exclamation-circle me-2"></i>
-                {% elif 'warning' in message.tags %}
-                    <i class="fas fa-exclamation-triangle me-2"></i>
-                {% else %}
-                    <i class="fas fa-check-circle me-2"></i>
-                {% endif %}
-
-                {{ message }}
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert"
-                        aria-label="Close">
-                </button>
-            </div>
-        {% endfor %}
+      {% for message in messages %}
+        <div class="alert
+          {% if 'error' in message.tags %}
+            alert-danger
+          {% elif 'warning' in message.tags %}
+            alert-warning
+          {% else %}
+            alert-success
+          {% endif %}
+          alert-dismissible fade show mb-4 shadow-sm rounded-3"
+          role="alert">
+          {% if 'error' in message.tags %}
+            <i class="fas fa-exclamation-circle me-2"></i>
+          {% elif 'warning' in message.tags %}
+            <i class="fas fa-exclamation-triangle me-2"></i>
+          {% else %}
+            <i class="fas fa-check-circle me-2"></i>
+          {% endif %}
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
     {% endif %}
 
-    <!-- KARTA LISTA PRODUTU -->
-    <div class="card mb-4 shadow-sm border-0">
-
-        <div class="card-header bg-dark text-white fw-bold">
-            <i class="fas fa-table me-2"></i>
-            Lista Produtu
+    <!-- KPI Summary Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="inv-kpi-card p-3 d-flex align-items-center gap-3">
+          <div class="inv-kpi-icon bg-primary-subtle text-primary">
+            <i class="fas fa-boxes-stacked"></i>
+          </div>
+          <div>
+            <div class="text-muted small fw-medium">Totál SKU / Produtu</div>
+            <div class="fs-5 fw-bold text-dark">{{ data|length }}</div>
+          </div>
         </div>
+      </div>
 
-        <div class="card-body">
-
-            <!-- BUTAUN AUMENTA NO IMPORT -->
-            {% if perms.produtu.add_produtu or perms.vendas.add_produtu or request.user.is_superuser %}
-                <div class="d-flex flex-wrap gap-2 mb-4">
-
-                    <a href="{% url 'add_produtu' %}"
-                       class="btn btn-primary">
-                        <i class="fas fa-plus me-1"></i>
-                        Aumenta Produtu
-                    </a>
-
-                </div>
-            {% endif %}
-
-            <!-- TABELA PRODUTU -->
-            <div class="table-responsive">
-                <table id="datatablesSimple"
-                       class="table table-striped table-bordered table-hover align-middle">
-
-                    <thead class="table-dark">
-                        <tr>
-                            <th>No</th>
-                            <th>Naran Produtu</th>
-                            <th>Kategoria</th>
-                            <th>Marka</th>
-                            <th>Barcode</th>
-                            <th>Folin Sosa ($)</th>
-                            <th>Folin Faan ($)</th>
-                            <th>Stock Agora</th>
-                            <th>Stock Minimum</th>
-                            <th>Status Restock</th>
-                            <th>Imagen</th>
-                            <th>Aksaun</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% for i in data %}
-                            <tr>
-                                <td>{{ forloop.counter }}</td>
-
-                                <td class="fw-bold">
-                                    {{ i.naran }}
-                                </td>
-
-                                <td>
-                                    {% if i.kategoria %}
-                                        {{ i.kategoria.naran }}
-                                    {% else %}
-                                        -
-                                    {% endif %}
-                                </td>
-
-                                <td>
-                                    {% if i.marka %}
-                                        {{ i.marka.naran }}
-                                    {% else %}
-                                        -
-                                    {% endif %}
-                                </td>
-
-                                <td>
-                                    {{ i.barcode|default:"-" }}
-                                </td>
-
-                                <td>
-                                    $ {{ i.folin_sosa|floatformat:2 }}
-                                </td>
-
-                                <td class="fw-bold text-success">
-                                    $ {{ i.folin_faan|floatformat:2 }}
-                                </td>
-
-                                <td class="fw-bold">
-                                    {{ i.stok_agora }}
-                                </td>
-
-                                <td>
-                                    {{ i.stok_minimum }}
-                                </td>
-
-                                <!-- STATUS RESTOCK -->
-                                <td class="text-center">
-                                    {% if i.butuh_restock %}
-                                        <span class="badge bg-danger px-2 py-2">
-                                            <i class="fas fa-exclamation-triangle me-1"></i>
-                                            Presiza Restock
-                                        </span>
-                                    {% else %}
-                                        <span class="badge bg-success px-2 py-2">
-                                            <i class="fas fa-check-circle me-1"></i>
-                                            Stock Seguru
-                                        </span>
-                                    {% endif %}
-                                </td>
-
-                                <!-- IMAGEN PRODUTU -->
-                                <td class="text-center">
-                                    {% if i.foto %}
-                                        <img src="{{ i.foto.url }}"
-                                             alt="{{ i.naran }}"
-                                             loading="lazy"
-                                             style="width: 45px;
-                                                    height: 45px;
-                                                    object-fit: cover;
-                                                    border-radius: 6px;">
-                                    {% else %}
-                                        <span class="badge bg-secondary">
-                                            La iha foto
-                                        </span>
-                                    {% endif %}
-                                </td>
-
-                                <!-- AKSAUN -->
-                                <td>
-                                    <div class="d-flex flex-wrap gap-2">
-
-                                        {% if perms.produtu.change_produtu or perms.vendas.change_produtu or request.user.is_superuser %}
-                                            <a href="{% url 'update_produtu' i.pk %}"
-                                               class="btn btn-sm btn-warning">
-                                                <i class="fas fa-edit me-1"></i>
-                                                Edit
-                                            </a>
-                                        {% endif %}
-
-                                        {% if perms.produtu.delete_produtu or perms.vendas.delete_produtu or request.user.is_superuser %}
-                                            <button type="button"
-                                                    class="btn btn-sm btn-danger"
-                                                    onclick="bukaModalDelete('{% url 'delete_produtu' i.pk %}', '{{ i.naran|escapejs }}')">
-                                                <i class="fas fa-trash-alt me-1"></i>
-                                                Delete
-                                            </button>
-                                        {% endif %}
-
-                                        {% if not perms.produtu.change_produtu and not perms.vendas.change_produtu and not request.user.is_superuser %}
-                                            <span class="badge bg-info text-dark">
-                                                View Only
-                                            </span>
-                                        {% endif %}
-
-                                    </div>
-                                </td>
-                            </tr>
-
-                        {% empty %}
-                            <tr>
-                                <td colspan="12"
-                                    class="text-center text-muted py-5">
-                                    <i class="fas fa-box-open fa-2x mb-2 d-block"></i>
-                                    Dadus produtu seidauk iha.
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-
-                </table>
-            </div>
-
+      <div class="col-sm-6 col-xl-3">
+        <div class="inv-kpi-card p-3 d-flex align-items-center gap-3">
+          <div class="inv-kpi-icon bg-success-subtle text-success">
+            <i class="fas fa-shield-check"></i>
+          </div>
+          <div>
+            <div class="text-muted small fw-medium">Stock Seguru</div>
+            <div class="fs-5 fw-bold text-success" id="safeStockCount">-</div>
+          </div>
         </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-3">
+        <div class="inv-kpi-card p-3 d-flex align-items-center gap-3">
+          <div class="inv-kpi-icon bg-danger-subtle text-danger">
+            <i class="fas fa-triangle-exclamation"></i>
+          </div>
+          <div>
+            <div class="text-muted small fw-medium">Presiza Restock</div>
+            <div class="fs-5 fw-bold text-danger" id="restockAlertCount">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-3">
+        <div class="inv-kpi-card p-3 d-flex align-items-center gap-3">
+          <div class="inv-kpi-icon bg-info-subtle text-info">
+            <i class="fas fa-cubes"></i>
+          </div>
+          <div>
+            <div class="text-muted small fw-medium">Totál Unidade Stock</div>
+            <div class="fs-5 fw-bold text-dark" id="totalStockUnits">-</div>
+          </div>
+        </div>
+      </div>
     </div>
-</div>
 
+    <!-- Main Table Card -->
+    <div class="card inv-main-card mb-4">
+      <div class="inv-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="fw-bold">
+          <i class="fas fa-table me-2"></i> Lista Produtu & Estadu Inventáriu
+        </div>
 
-<!-- ============================================ -->
+        <div class="d-flex flex-wrap gap-2">
+          <div class="input-group input-group-sm" style="width: 230px;">
+            <span class="input-group-text bg-white border-0 text-muted">
+              <i class="fas fa-search"></i>
+            </span>
+            <input type="search"
+                   id="productQuickSearch"
+                   class="form-control border-0"
+                   placeholder="Buka naran, barcode, marka...">
+          </div>
+
+          <select id="restockFilterSelect" class="form-select form-select-sm border-0" style="width: 175px;">
+            <option value="">Hotu-hotu Status</option>
+            <option value="safe">Stock Seguru</option>
+            <option value="restock">Presiza Restock</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card-body p-4 bg-white">
+        <div class="table-responsive">
+          <table id="datatablesSimple" class="table table-hover table-bordered align-middle inv-table mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th class="text-center" style="width: 55px;">No</th>
+                <th>Produtu</th>
+                <th>Kategoria</th>
+                <th>Marka</th>
+                <th>Barcode</th>
+                <th class="text-end">Folin Sosa ($)</th>
+                <th class="text-end">Folin Faan ($)</th>
+                <th class="text-center">Stock Agora</th>
+                <th class="text-center">Stock Min</th>
+                <th class="text-center">Status Restock</th>
+                <th class="text-center">Imagen</th>
+                <th class="text-center">Aksaun</th>
+              </tr>
+            </thead>
+
+            <tbody id="productTableBody">
+              {% for i in data %}
+                <tr class="product-row"
+                    data-status="{% if i.butuh_restock %}restock{% else %}safe{% endif %}"
+                    data-units="{{ i.stok_agora|default:0 }}"
+                    data-search="{{ i.naran|lower }} {% if i.kategoria %}{{ i.kategoria.naran|lower }}{% endif %} {% if i.marka %}{{ i.marka.naran|lower }}{% endif %} {{ i.barcode|default:''|lower }}">
+                  <td class="text-center text-muted fw-semibold">{{ forloop.counter }}</td>
+
+                  <td>
+                    <div class="fw-bold text-dark">{{ i.naran }}</div>
+                  </td>
+
+                  <td>
+                    {% if i.kategoria %}
+                      <span class="badge bg-light text-dark border">{{ i.kategoria.naran }}</span>
+                    {% else %}
+                      <span class="text-muted">-</span>
+                    {% endif %}
+                  </td>
+
+                  <td>
+                    {% if i.marka %}
+                      {{ i.marka.naran }}
+                    {% else %}
+                      <span class="text-muted">-</span>
+                    {% endif %}
+                  </td>
+
+                  <td>
+                    {% if i.barcode %}
+                      <span class="barcode-pill">{{ i.barcode }}</span>
+                    {% else %}
+                      <span class="text-muted">-</span>
+                    {% endif %}
+                  </td>
+
+                  <td class="text-end text-secondary">
+                    $ {{ i.folin_sosa|floatformat:2 }}
+                  </td>
+
+                  <td class="text-end fw-bold text-success">
+                    $ {{ i.folin_faan|floatformat:2 }}
+                  </td>
+
+                  <td class="text-center fw-bold {% if i.butuh_restock %}text-danger{% else %}text-dark{% endif %}">
+                    {{ i.stok_agora }}
+                  </td>
+
+                  <td class="text-center text-muted">
+                    {{ i.stok_minimum }}
+                  </td>
+
+                  <td class="text-center">
+                    {% if i.butuh_restock %}
+                      <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-2">
+                        <i class="fas fa-exclamation-triangle me-1"></i>Presiza Restock
+                      </span>
+                    {% else %}
+                      <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">
+                        <i class="fas fa-check-circle me-1"></i>Stock Seguru
+                      </span>
+                    {% endif %}
+                  </td>
+
+                  <td class="text-center">
+                    {% if i.foto %}
+                      <img src="{{ i.foto.url }}"
+                           alt="{{ i.naran }}"
+                           loading="lazy"
+                           class="product-thumb">
+                    {% else %}
+                      <span class="product-thumb-placeholder" title="La iha foto">
+                        <i class="fas fa-image"></i>
+                      </span>
+                    {% endif %}
+                  </td>
+
+                  <td class="text-center">
+                    <div class="d-flex justify-content-center flex-wrap gap-1">
+                      {% if perms.produtu.change_produtu or perms.vendas.change_produtu or request.user.is_superuser %}
+                        <a href="{% url 'update_produtu' i.pk %}"
+                           class="btn btn-sm btn-warning text-white rounded-2"
+                           title="Edit Produtu">
+                          <i class="fas fa-edit me-1"></i>Edit
+                        </a>
+                      {% endif %}
+
+                      {% if perms.produtu.delete_produtu or perms.vendas.delete_produtu or request.user.is_superuser %}
+                        <button type="button"
+                                class="btn btn-sm btn-danger rounded-2"
+                                title="Delete Produtu"
+                                onclick="bukaModalDelete('{% url 'delete_produtu' i.pk %}', '{{ i.naran|escapejs }}')">
+                          <i class="fas fa-trash-alt me-1"></i>Delete
+                        </button>
+                      {% endif %}
+
+                      {% if not perms.produtu.change_produtu and not perms.vendas.change_produtu and not request.user.is_superuser %}
+                        <span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1">
+                          View Only
+                        </span>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="12" class="text-center text-muted py-5">
+                    <i class="fas fa-box-open fa-2x mb-2 d-block opacity-50"></i>
+                    Dadus produtu seidauk iha.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
 <!-- MODAL KONFIRMASAUN DELETE PRODUTU -->
-<!-- ============================================ -->
 <div class="modal fade"
      id="deleteModal"
      tabindex="-1"
      aria-labelledby="deleteModalLabel"
      aria-hidden="true">
-
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg"
-             style="border-radius: 24px; background: #ffffff; padding: 10px;">
-
-            <div class="modal-body text-center px-4 py-4">
-
-                <!-- ÍKONE WARNING -->
-                <div style="width: 65px;
-                            height: 65px;
-                            background: #ffffff;
-                            border-radius: 16px;
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            margin: 0 auto 20px auto;
-                            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-                            border: 2px solid #fef08a;">
-
-                    <i class="fas fa-exclamation-triangle text-warning fa-2x"></i>
-                </div>
-
-                <!-- MENSAJEN KONFIRMASAUN -->
-                <div class="p-4 rounded-4 mb-4"
-                     style="background-color: #facc15;
-                            color: #1e293b;
-                            box-shadow: inset 0 2px 4px rgba(255,255,255,0.4);">
-
-                    <h3 id="deleteModalLabel"
-                        class="fw-bold mb-2"
-                        style="font-size: 1.5rem;">
-                        Konfirmasaun Hamoos
-                    </h3>
-
-                    <p class="mb-2 fw-medium">
-                        Ita hakarak hamoos produtu ida-ne'e?
-                    </p>
-
-                    <p id="deleteProductName" class="fw-bold mb-0"></p>
-
-                    <small class="d-block mt-2">
-                        Favor konfirma molok kontinua.
-                    </small>
-                </div>
-
-                <!-- BUTAUN KANSELA NO FORM POST -->
-                <div class="d-flex gap-3 justify-content-center flex-wrap">
-
-                    <button type="button"
-                            class="btn px-4 py-2 fw-semibold text-secondary bg-light"
-                            data-bs-dismiss="modal"
-                            style="border-radius: 12px;
-                                   border: 1px solid #cbd5e1;
-                                   width: 130px;">
-                        <i class="fas fa-times me-1"></i>
-                        Kansela
-                    </button>
-
-                    <form method="POST"
-                          id="formConfirmDelete"
-                          action="">
-                        {% csrf_token %}
-
-                        <button type="submit"
-                                class="btn px-4 py-2 fw-semibold text-white bg-dark"
-                                style="border-radius: 12px;
-                                       border: none;
-                                       width: 130px;
-                                       box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-                            <i class="fas fa-trash-alt me-1"></i>
-                            Hamoos
-                        </button>
-                    </form>
-
-                </div>
-
-            </div>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg"
+         style="border-radius: 22px; background: #ffffff; padding: 10px;">
+      <div class="modal-body text-center px-4 py-4">
+        <div style="width: 64px;
+                    height: 64px;
+                    background: #ffffff;
+                    border-radius: 16px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin: 0 auto 18px auto;
+                    box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+                    border: 2px solid #fef08a;">
+          <i class="fas fa-exclamation-triangle text-warning fa-2x"></i>
         </div>
+
+        <div class="p-4 rounded-4 mb-4"
+             style="background-color: #facc15;
+                    color: #1e293b;
+                    box-shadow: inset 0 2px 4px rgba(255,255,255,0.4);">
+          <h4 id="deleteModalLabel" class="fw-bold mb-2">Konfirmasaun Hamoos</h4>
+          <p class="mb-2 fw-medium">Ita hakarak hamoos produtu ida-ne'e?</p>
+          <p id="deleteProductName" class="fw-bold mb-0"></p>
+          <small class="d-block mt-2">Favor konfirma molok kontinua.</small>
+        </div>
+
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+          <button type="button"
+                  class="btn px-4 py-2 fw-semibold text-secondary bg-light"
+                  data-bs-dismiss="modal"
+                  style="border-radius: 12px; border: 1px solid #cbd5e1; width: 130px;">
+            <i class="fas fa-times me-1"></i>Kansela
+          </button>
+
+          <form method="POST" id="formConfirmDelete" action="">
+            {% csrf_token %}
+            <button type="submit"
+                    class="btn px-4 py-2 fw-semibold text-white bg-dark"
+                    style="border-radius: 12px; border: none; width: 130px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+              <i class="fas fa-trash-alt me-1"></i>Hamoos
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
+  </div>
 </div>
 
-
-<!-- ============================================ -->
-<!-- JAVASCRIPT -->
-<!-- ============================================ -->
 <script>
-    function bukaModalDelete(deleteUrl, productName) {
-        const formDelete = document.getElementById("formConfirmDelete");
-        const productLabel = document.getElementById("deleteProductName");
-        const modalElement = document.getElementById("deleteModal");
+  function bukaModalDelete(deleteUrl, productName) {
+    const formDelete = document.getElementById("formConfirmDelete");
+    const productLabel = document.getElementById("deleteProductName");
+    const modalElement = document.getElementById("deleteModal");
 
-        formDelete.setAttribute("action", deleteUrl);
-        productLabel.textContent = productName;
+    if (formDelete) formDelete.setAttribute("action", deleteUrl);
+    if (productLabel) productLabel.textContent = productName;
 
-        const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
-        modal.show();
+    if (window.bootstrap && modalElement) {
+      bootstrap.Modal.getOrCreateInstance(modalElement).show();
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function () {
+    const rows = Array.from(document.querySelectorAll("#productTableBody .product-row"));
+
+    // Hitung KPI secara otomatis dari baris produk
+    let safeCount = 0;
+    let restockCount = 0;
+    let totalUnits = 0;
+
+    rows.forEach((row) => {
+      if (row.dataset.status === "restock") {
+        restockCount += 1;
+      } else {
+        safeCount += 1;
+      }
+      const units = Number(row.dataset.units || 0);
+      if (!Number.isNaN(units)) {
+        totalUnits += units;
+      }
+    });
+
+    const safeEl = document.getElementById("safeStockCount");
+    const restockEl = document.getElementById("restockAlertCount");
+    const unitsEl = document.getElementById("totalStockUnits");
+
+    if (safeEl) safeEl.textContent = String(safeCount);
+    if (restockEl) restockEl.textContent = String(restockCount);
+    if (unitsEl) unitsEl.textContent = totalUnits.toLocaleString();
+
+    // Filter cepat pencarian & status restock
+    const searchInput = document.getElementById("productQuickSearch");
+    const statusFilter = document.getElementById("restockFilterSelect");
+
+    function filterProducts() {
+      const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+      const st = (statusFilter ? statusFilter.value : "").trim();
+
+      rows.forEach((row) => {
+        const text = row.dataset.search || "";
+        const rowStatus = row.dataset.status || "";
+
+        const matchText = !q || text.includes(q);
+        const matchStatus = !st || rowStatus === st;
+
+        row.style.display = matchText && matchStatus ? "" : "none";
+      });
     }
 
-    window.addEventListener("DOMContentLoaded", function () {
-        const table = document.getElementById("datatablesSimple");
+    if (searchInput) searchInput.addEventListener("input", filterProducts);
+    if (statusFilter) statusFilter.addEventListener("change", filterProducts);
 
-        if (table && typeof simpleDatatables !== "undefined") {
-            new simpleDatatables.DataTable(table, {
-                perPage: 25,
-                perPageSelect: [10, 25, 50, 100, [10000, "Semua"]],
-                labels: {
-                    placeholder: "Buka produtu...",
-                    perPage: "{select} dadus kada pájina",
-                    noRows: "Dadus produtu la hetan",
-                    info: "Hatudu {start} to'o {end} husi {rows} dadus"
-                }
-            });
+    // Aktifkan simpleDatatables jika tersedia dan belum diinisialisasi
+    const table = document.getElementById("datatablesSimple");
+    if (table && typeof simpleDatatables !== "undefined" && !table.dataset.dtInitialized) {
+      table.dataset.dtInitialized = "1";
+      new simpleDatatables.DataTable(table, {
+        perPage: 25,
+        perPageSelect: [10, 25, 50, 100, [10000, "Semua"]],
+        labels: {
+          placeholder: "Buka produtu...",
+          perPage: "Hili dadus kada pájina",
+          noRows: "Dadus produtu la hetan",
+          info: "Hatudu {start} to'o {end} husi {rows} dadus"
         }
-    });
+      });
+    }
+  });
 </script>
-
 {% endblock %}

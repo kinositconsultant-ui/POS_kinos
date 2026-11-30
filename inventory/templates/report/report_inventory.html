@@ -1,43 +1,97 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="container-fluid px-4">
-    <h1 class="mt-4">{{ title }}</h1>
-    
-    <div class="card mb-4 shadow-sm">
-        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <span><i class="fas fa-boxes me-1"></i> Dadus Stock Agora</span>
-            <button onclick="window.print()" class="btn btn-light btn-sm"><i class="fas fa-print me-1"></i> Print Relatorio</button>
-        </div>
-        <div class="card-body">
-            <table class="table table-bordered table-striped align-middle">
-                <thead class="table-dark text-center">
-                    <tr>
-                        <th>No</th>
-                        <th class="text-start">Naran Produtu</th>
-                        <th>Stok Agora</th>
-                        <th>Folin Sosa ($)</th>
-                        <th>Folin Faan ($)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for p in data %}
-                    <tr>
-                        <td class="text-center" style="width: 5%;">{{ forloop.counter }}</td>
-                        <td>{{ p.naran }}</td>
-                        <td class="text-center fw-bold {% if p.stok_agora <= 5 %}text-danger{% else %}text-success{% endif %}">
-                            {{ p.stok_agora }}
-                        </td>
-                        <td class="text-end">$ {{ p.folin_sosa }}</td>
-                        <td class="text-end">$ {{ p.folin_faan }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="5" class="text-center text-muted">Dadus la iha (Data kosong)</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+{% extends "report/_report_a4_base.html" %}
+
+{% block report_filter %}
+<div class="card border-0 shadow-sm rounded-4 mb-3 no-print">
+  <div class="card-body p-3 bg-white rounded-4">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold text-muted">Status Stok</label>
+        <select name="status" class="form-select rounded-3">
+          <option value="">Hotu-hotu</option>
+          <option value="low" {% if status_filter == "low" %}selected{% endif %}>Stok Menus (&le; 20)</option>
+          <option value="empty" {% if status_filter == "empty" %}selected{% endif %}>Stok Mamuk (0)</option>
+        </select>
+      </div>
+      <div class="col-md-6 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100 rounded-3 fw-semibold">
+          <i class="fas fa-filter me-1"></i> Filtra
+        </button>
+        <a href="{% url 'report_inventory' %}" class="btn btn-outline-secondary rounded-3 px-3">Hamos</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block report_period %}
+Pozisaun Stok Sasán iha Armazén &amp; Loja
+{% endblock %}
+
+{% block report_body %}
+<div class="row g-3 mb-3">
+  <div class="col-4">
+    <div class="rep-kpi">
+      <div class="small text-muted">Totál Item Produtu</div>
+      <div class="fs-5 fw-bold text-dark">{{ data|length }} Item</div>
     </div>
+  </div>
+  <div class="col-4">
+    <div class="rep-kpi">
+      <div class="small text-muted">Totál Kuantidade Stok</div>
+      <div class="fs-5 fw-bold text-primary">{{ total_stok }} Unit</div>
+    </div>
+  </div>
+  <div class="col-4">
+    <div class="rep-kpi">
+      <div class="small text-muted">Valór Aset Stok (Modál)</div>
+      <div class="fs-5 fw-bold text-success">$ {{ total_nilai_aset|floatformat:2 }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-striped rep-table mb-0">
+    <thead>
+      <tr>
+        <th style="width: 45px;">Nú.</th>
+        <th>Naran Produtu</th>
+        <th class="text-end">Folin Sosa ($)</th>
+        <th class="text-end">Folin Faan ($)</th>
+        <th class="text-center">Stok Agora</th>
+        <th class="text-center">Kondisaun</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in data %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td class="fw-semibold">{{ p.naran }}</td>
+        <td class="text-end">$ {{ p.folin_sosa|default:0|floatformat:2 }}</td>
+        <td class="text-end">$ {{ p.folin_faan|default:0|floatformat:2 }}</td>
+        <td class="text-center fw-bold">{{ p.stok_agora|default:0 }}</td>
+        <td class="text-center">
+          {% if p.stok_agora <= 0 %}
+            <span class="badge bg-danger">Mamuk</span>
+          {% elif p.stok_agora <= 20 %}
+            <span class="badge bg-warning text-dark">Menus</span>
+          {% else %}
+            <span class="badge bg-success">Disponível</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="text-center text-muted py-4">Laiha dadus produtu.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr class="table-secondary fw-bold">
+        <td colspan="4" class="text-end">TOTÁL STOK SASÁN</td>
+        <td class="text-center text-primary">{{ total_stok }}</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
 </div>
 {% endblock %}

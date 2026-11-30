@@ -1,6 +1,8 @@
-from django.db import models
 from django.contrib.auth.models import User
+from django.db import models
+
 from produtu.models import Produtu
+
 
 # ==============================================================================
 # BAGIAN 1: MASTER DATA

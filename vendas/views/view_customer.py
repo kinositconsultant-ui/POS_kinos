@@ -1,9 +1,10 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
-from vendas.models import  *
-from vendas.form import *
+from django.contrib.auth.decorators import login_required, permission_required
+from django.shortcuts import get_object_or_404, redirect, render
+
 from produtu.models import *
+from vendas.form import *
+from vendas.models import *
 
 
 # ==========================================
@@ -36,11 +37,11 @@ def edit_customer(request, pk):
         form = FormCustomer(request.POST, instance=obj)
         if form.is_valid():
             form.save()
-            messages.success(request, 'Customer hadiha ona!')
+            messages.success(request, 'Customer hadia ona!')
             return redirect('customer_list')
     else:
         form = FormCustomer(instance=obj)
-    return render(request, 'formulir/form.html', {'form': form, 'title': 'Hadiha Customer'})
+    return render(request, 'formulir/form.html', {'form': form, 'title': 'Hadia Customer'})
 
 @login_required
 @permission_required('vendas.delete_customer', raise_exception=True) # <-- GEMBOK HAPUS

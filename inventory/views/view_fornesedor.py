@@ -1,7 +1,8 @@
-from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from inventory.models import  *
+from django.shortcuts import get_object_or_404, redirect, render
+
 from inventory.form import *
+from inventory.models import *
 from produtu.models import *
 
 
@@ -29,11 +30,11 @@ def edit_fornesedor(request, pk):
         form = FormFornesedor(request.POST, instance=obj)
         if form.is_valid():
             form.save()
-            messages.success(request, 'Fornesedor hadiha ona!')
+            messages.success(request, 'Fornesedor hadia ona!')
             return redirect('fornesedor_list')
     else:
         form = FormFornesedor(instance=obj)
-    return render(request, 'formulario/form.html', {'form': form, 'title': 'Hadiha Fornesedor'})
+    return render(request, 'formulario/form.html', {'form': form, 'title': 'Hadia Fornesedor'})
 
 def delete_fornesedor(request, pk):
     get_object_or_404(Fornesedor, pk=pk).delete()

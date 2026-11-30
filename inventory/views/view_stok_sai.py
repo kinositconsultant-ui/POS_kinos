@@ -1,10 +1,12 @@
-from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.db.models import Sum
+from django.shortcuts import get_object_or_404, redirect, render
+
 from inventory.models import StockSai
 from produtu.models import Produtu
+
 
 @login_required
 def stock_sai_list(request):
@@ -47,8 +49,8 @@ def stock_sai_list(request):
                 produtu.save()
 
             messages.success(request, f"Susesu hasai stok (-{qty}) ba produtu: {produtu.naran}")
-        except Exception as e:
-            messages.error(request, f"Sala wainhira rai stock sai: {str(e)}")
+        except (DatabaseError, ValueError, TypeError) as e:
+            messages.error(request, f"Sala wainhira rai stock sai: {e}")
             
         return redirect('stock_sai_list')
 

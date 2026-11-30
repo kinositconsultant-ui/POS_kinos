@@ -1,58 +1,205 @@
 {% extends "base.html" %}
+
 {% block content %}
-<div class="container-fluid px-4">
-    <h1 class="mt-4">{{ title }}</h1>
-    <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{% url 'home' %}">Dashboard</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
-        </ol>
-    </nav>
-    
-    <div class="row justify-content-center">
-        <div class="col-xl-8 col-lg-10">
-            <div class="card mb-4 shadow border-0" style="border-radius: 16px;">
-                <div class="card-header bg-success bg-opacity-10 py-3 border-bottom border-success border-opacity-25">
-                    <span class="text-success fw-bold">
-                        <i class="fas fa-file-excel me-1"></i> {{ title }}
-                    </span>
-                </div>
-                <div class="card-body p-4">
-                    
-                    <!-- Alert Petunjuk & Nama Kolom Wajib -->
-                    {% comment %} <div class="alert alert-info py-3 mb-4" style="font-size: 0.9rem; border-radius: 12px;">
-                        <div class="d-flex align-items-center mb-2">
-                            <i class="fas fa-info-circle fa-lg me-2"></i>
-                            <span class="fw-bold">Informasi Penting Format Excel:</span>
-                        </div>
-                        <p class="mb-2">Upload file Excel berformat <code>.xlsx</code> atau <code>.xls</code>. Pastikan baris pertama (header) file Excel kamu menggunakan nama kolom berikut:</p>
-                        <div class="bg-white p-2 rounded border text-dark font-monospace" style="font-size: 0.8rem;">
-                            naran | kategoria | marka | barcode | folin_sosa | stok_agora | stok_minimum
-                        </div>
-                    </div> {% endcomment %}
 
-                    <!-- Form Import -->
-                    <form method="post" enctype="multipart/form-data">
-                        {% csrf_token %}
-                        
-                        <div class="mb-4">
-                            <label for="excel_file" class="form-label fw-bold">Pilih File Excel (.xlsx)*</label>
-                            <input type="file" name="excel_file" class="form-control form-control-lg" id="excel_file" accept=".xlsx, .xls" required style="border-radius: 10px; font-size: 0.95rem;">
-                        </div>
-                        
-                        <div class="mt-4 d-flex justify-content-end gap-2">
-                            <a href="javascript:history.back()" class="btn btn-secondary px-4 py-2" style="border-radius: 10px;">
-                                <i class="fas fa-arrow-left me-1"></i> Kansela
-                            </a>
-                            <button type="submit" class="btn btn-success px-4 py-2 text-white fw-bold shadow-sm" style="border-radius: 10px;">
-                                <i class="fas fa-upload me-1"></i> Proses Import
-                            </button>
-                        </div>
-                    </form>
-
-                </div>
-            </div>
+<main class="import-page">
+  <div class="container-fluid px-4">
+    <!-- Header & Breadcrumb -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <div class="text-uppercase small fw-bold text-success mb-1" style="letter-spacing: 0.08em;">
+          <i class="fas fa-file-excel me-1"></i> Data Import Tool
         </div>
+        <h3 class="fw-bold mb-1">{{ title }}</h3>
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Dashboard</a></li>
+          <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+        </ol>
+      </div>
+
+      <a href="javascript:history.back()" class="btn btn-outline-secondary rounded-3 px-3">
+        <i class="fas fa-arrow-left me-1"></i> Fila ba kotuk
+      </a>
     </div>
-</div>
+
+    <!-- Alert Messages -->
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+          <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %} me-2"></i>
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="row g-4 align-items-start">
+      <!-- Kolom Form Upload -->
+      <div class="col-lg-7">
+        <div class="card import-shell-card">
+          <div class="import-hero-header d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="mb-1 fw-bold">
+                <i class="fas fa-file-excel me-2"></i>{{ title }}
+              </h5>
+              <div class="small text-white-50">
+                Upload file spreadsheet (.xlsx ka .xls) hodi importa dadus ba sistema.
+              </div>
+            </div>
+            <span class="badge bg-white text-success fw-semibold rounded-pill px-3 py-2">
+              Excel Import
+            </span>
+          </div>
+
+          <div class="card-body p-4 p-md-5 bg-white">
+            <form method="post" enctype="multipart/form-data" id="excelImportForm">
+              {% csrf_token %}
+
+              <div class="mb-4">
+                <label class="form-label fw-semibold">
+                  Pilih File Excel (.xlsx / .xls) <span class="text-danger">*</span>
+                </label>
+
+                <label for="excel_file" class="upload-dropzone d-block" id="uploadDropzone">
+                  <div class="upload-icon-circle">
+                    <i class="fas fa-cloud-arrow-up"></i>
+                  </div>
+                  <div class="fw-bold text-dark mb-1" id="dropzoneTitle">
+                    Klika atu hili file ka dada (drag & drop) file Excel mai iha ne'e
+                  </div>
+                  <div class="small text-muted mb-2">
+                    Suporta formatu <strong>.xlsx</strong> no <strong>.xls</strong>
+                  </div>
+                  <div id="selectedFileInfo" class="d-none mt-3">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fs-6">
+                      <i class="fas fa-file-spreadsheet me-1"></i>
+                      <span id="selectedFileName"></span>
+                    </span>
+                  </div>
+                </label>
+
+                <input type="file"
+                       name="excel_file"
+                       id="excel_file"
+                       class="d-none"
+                       accept=".xlsx, .xls"
+                       required>
+              </div>
+
+              <div class="d-flex flex-wrap justify-content-end gap-2 pt-2">
+                <a href="javascript:history.back()" class="btn btn-light border px-4 py-2 rounded-3">
+                  <i class="fas fa-arrow-left me-1"></i> Kansela
+                </a>
+                <button type="submit" class="btn btn-success px-4 py-2 text-white fw-semibold rounded-3 shadow-sm" id="submitImportBtn">
+                  <i class="fas fa-upload me-1"></i> Proses Import
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kolom Panduan Format -->
+      <div class="col-lg-5">
+        <div class="card guide-card">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">
+                <i class="fas fa-circle-info me-1"></i> Matadalan Formatu Excel
+              </span>
+            </div>
+
+            <p class="small text-muted mb-3">
+              Atensaun antes atu import tenke Verifika naran koluna sira (header) iha file Excel tenke hanesan ho naran koluna iha tabela sistema laran ne'e:
+            </p>
+
+            <div class="column-chip-box mb-3">
+              Ex: naran | kategoria | marka | barcode | folin_sosa | stok_agora | stok_minimum
+            </div>
+
+            <ul class="list-unstyled small text-muted mb-0">
+              <li class="mb-2">
+                <i class="fas fa-check text-success me-1"></i>
+                <strong>Header tuir orden:</strong> La iha espasu extras ka naran koluna troka.
+              </li>
+              {% comment %} <li class="mb-2">
+                <i class="fas fa-check text-success me-1"></i>
+                <strong>Númeru:</strong> Folin no stok tenke uza númeru (ez: <code>10</code>, <code>2.50</code>).
+              </li> {% endcomment %}
+              <li>
+                <i class="fas fa-check text-success me-1"></i>
+                <strong>Verifika dadus:</strong> Reviza fila-fali hafoin import atu garante dadus tama hotu.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const fileInput = document.getElementById("excel_file");
+    const dropzone = document.getElementById("uploadDropzone");
+    const fileInfo = document.getElementById("selectedFileInfo");
+    const fileNameEl = document.getElementById("selectedFileName");
+    const submitBtn = document.getElementById("submitImportBtn");
+    const form = document.getElementById("excelImportForm");
+
+    function updateSelectedFile(file) {
+      if (!file) {
+        if (fileInfo) fileInfo.classList.add("d-none");
+        return;
+      }
+      if (fileNameEl) {
+        fileNameEl.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      }
+      if (fileInfo) {
+        fileInfo.classList.remove("d-none");
+      }
+    }
+
+    if (fileInput) {
+      fileInput.addEventListener("change", function () {
+        updateSelectedFile(fileInput.files && fileInput.files[0]);
+      });
+    }
+
+    if (dropzone && fileInput) {
+      ["dragenter", "dragover"].forEach(function (eventName) {
+        dropzone.addEventListener(eventName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add("is-dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach(function (eventName) {
+        dropzone.addEventListener(eventName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove("is-dragover");
+        });
+      });
+
+      dropzone.addEventListener("drop", function (e) {
+        const droppedFiles = e.dataTransfer && e.dataTransfer.files;
+        if (droppedFiles && droppedFiles.length > 0) {
+          fileInput.files = droppedFiles;
+          updateSelectedFile(droppedFiles[0]);
+        }
+      });
+    }
+
+    if (form && submitBtn) {
+      form.addEventListener("submit", function () {
+        if (fileInput && fileInput.files && fileInput.files.length > 0) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Prosesa hela...';
+        }
+      });
+    }
+  });
+</script>
 {% endblock %}

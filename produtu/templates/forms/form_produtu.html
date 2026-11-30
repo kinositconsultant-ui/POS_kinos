@@ -2,123 +2,270 @@
 {% load crispy_forms_tags %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <!-- Header Title & Breadcrumb -->
-    <h1 class="mt-4">{{ title }}</h1>
-    <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{% url 'produtu_list' %}">Fila ba Lista</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+
+<main class="produtu-form-page">
+  <div class="container-fluid px-4">
+    <!-- Top Header & Breadcrumb -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <div class="text-uppercase small fw-bold text-primary mb-1" style="letter-spacing: 0.08em;">
+          <i class="fas fa-boxes me-1"></i> Catalog & Pricing Management
+        </div>
+        <h3 class="fw-bold mb-1">{{ title }}</h3>
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Dashboard</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'produtu_list' %}" class="text-decoration-none">Lista Produtu</a></li>
+          <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
         </ol>
-    </nav>
-    
-    <!-- Card Container -->
-    <div class="card mb-4 shadow-sm border-0">
-        <div class="card-header bg-primary bg-opacity-10 py-3 border-bottom border-primary border-opacity-25">
-            <span class="text-primary fw-bold">
-                <i class="fas fa-edit me-1"></i> {{ title }}
-            </span>
-        </div>
-        <div class="card-body">
-            <form method="post" enctype="multipart/form-data">
-                {% csrf_token %}
-                
-                <!-- Naran Produtu (Full Width) -->
-                <div class="mb-3">
-                    <label for="id_naran" class="form-label fw-bold">Naran Produtu*</label>
-                    <input type="text" name="naran" class="form-control" id="id_naran" value="{{ form.naran.value|default:'' }}" placeholder="Hatama naran item..." required>
-                </div>
-                
-                <!-- Kategoria & Marka -->
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="id_kategoria" class="form-label fw-bold">Kategoria</label>
-                        <select name="kategoria" class="form-select" id="id_kategoria">
-                            <option value="">Select an option -</option>
-                            {% for kat in form.fields.kategoria.queryset %}
-                                <option value="{{ kat.id }}" {% if form.kategoria.value|stringformat:"s" == kat.id|stringformat:"s" %}selected{% endif %}>
-                                    {{ kat.nama|default:kat.naran }}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="id_marka" class="form-label fw-bold">Marka</label>
-                        <select name="marka" class="form-select" id="id_marka">
-                            <option value="">Select an option -</option>
-                            {% for m in form.fields.marka.queryset %}
-                                <option value="{{ m.id }}" {% if form.marka.value|stringformat:"s" == m.id|stringformat:"s" %}selected{% endif %}>
-                                    {{ m.nama|default:m.naran }}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-                
-                <!-- Barcode -->
-                <div class="mb-3">
-                    <label for="id_barcode" class="form-label fw-bold">Barcode</label>
-                    <input type="text" name="barcode" class="form-control" id="id_barcode" value="{{ form.barcode.value|default:'' }}" placeholder="Scan codigu barcode/ketik...">
-                </div>
-                
-                <!-- Pressu Sosa & Pressu Fa'an -->
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="id_folin_sosa" class="form-label fw-bold">Pressu Sosa*</label>
-                        <div class="input-group">
-                            <span class="input-group-text">$</span>
-                            <input type="number" step="0.01" name="folin_sosa" class="form-control" id="id_folin_sosa" value="{{ form.folin_sosa.value|default:'0' }}" required>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="id_folin_faan" class="form-label fw-bold">Pressu Fa'an*</label>
-                        <div class="input-group">
-                            <span class="input-group-text">$</span>
-                            <input type="number" step="0.01" name="folin_faan" class="form-control" id="id_folin_faan" value="{{ form.folin_faan.value|default:'0' }}" readonly required>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Stock Agora & Stock Minimum -->
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="id_stok_agora" class="form-label fw-bold">Stock Agora*</label>
-                        <input type="number" name="stok_agora" class="form-control" id="id_stok_agora" value="{{ form.stok_agora.value|default:'0' }}" required>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="id_stok_minimum" class="form-label fw-bold">Stock Minimum*</label>
-                        <input type="number" name="stok_minimum" class="form-control" id="id_stok_minimum" value="{{ form.stok_minimum.value|default:'20' }}" required>
-                    </div>
-                </div>
-                
-                <!-- Foto -->
-                <div class="mb-4">
-                    <label for="id_foto" class="form-label fw-bold">Foto</label>
-                    <input type="file" name="foto" class="form-control" id="id_foto">
-                </div>
-                
-                <!-- Real-Time Info Box -->
-                <div class="mb-4 p-2 bg-light rounded border" id="box-info-margin">
-                    <small class="text-secondary d-block">
-                        <i class="fas fa-chart-line text-success"></i> 
-                        <strong>Real-Time Info:</strong> Margin aktif <span id="text-persen" class="text-dark fw-bold">20</span>% | 
-                        Estimasi Keuntungan: <span class="text-success fw-bold">$<span id="text-profit">0.00</span></span> per unit
-                    </small>
-                </div>
-                
-                <!-- Tombol Aksi -->
-                <div class="d-flex justify-content-end gap-2">
-                    <a href="javascript:history.back()" class="btn btn-secondary px-4">
-                        <i class="fas fa-arrow-left me-1"></i> Kansela
-                    </a>
-                    <button type="submit" class="btn btn-primary px-4">
-                        <i class="fas fa-save me-1"></i> {{ btn|default:"Rai" }}
-                    </button>
-                </div>
-            </form>
-        </div>
+      </div>
+
+      <a href="{% url 'produtu_list' %}" class="btn btn-outline-secondary rounded-3 px-3">
+        <i class="fas fa-arrow-left me-1"></i> Fila ba Lista
+      </a>
     </div>
-</div>
+
+    <div class="row g-4 align-items-start">
+      <!-- Kolom Form Utama -->
+      <div class="col-lg-8">
+        <div class="card produtu-shell-card">
+          <div class="produtu-hero-header d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="mb-1 fw-bold">
+                <i class="fas fa-box-open me-2"></i>{{ title }}
+              </h5>
+              <div class="small text-white-50">
+                Prienxe dadus produtu, folin sosa, no stok ho loloos.
+              </div>
+            </div>
+            <span class="badge bg-white text-primary fw-semibold rounded-pill px-3 py-2">
+              Auto Margin
+            </span>
+          </div>
+
+          <div class="card-body p-4 p-md-5 bg-white">
+            <form method="post" enctype="multipart/form-data" id="produtuForm">
+              {% csrf_token %}
+
+              <!-- Seksaun 1: Identidade Produtu -->
+              <div class="produtu-section-label">Identidade Produtu</div>
+
+              <div class="mb-3">
+                <label for="id_naran" class="form-label fw-semibold">
+                  Naran Produtu <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="fas fa-tag text-muted"></i></span>
+                  <input type="text"
+                         name="naran"
+                         id="id_naran"
+                         class="form-control"
+                         value="{{ form.naran.value|default:'' }}"
+                         placeholder="Hatama naran item..."
+                         required>
+                </div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label for="id_kategoria" class="form-label fw-semibold">Kategoria</label>
+                  <select name="kategoria" class="form-select" id="id_kategoria">
+                    <option value="">-- Hili Kategoria --</option>
+                    {% for kat in form.fields.kategoria.queryset %}
+                      <option value="{{ kat.id }}" {% if form.kategoria.value|stringformat:"s" == kat.id|stringformat:"s" %}selected{% endif %}>
+                        {{ kat.nama|default:kat.naran }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="id_marka" class="form-label fw-semibold">Marka</label>
+                  <select name="marka" class="form-select" id="id_marka">
+                    <option value="">-- Hili Marka --</option>
+                    {% for m in form.fields.marka.queryset %}
+                      <option value="{{ m.id }}" {% if form.marka.value|stringformat:"s" == m.id|stringformat:"s" %}selected{% endif %}>
+                        {{ m.nama|default:m.naran }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label for="id_barcode" class="form-label fw-semibold">Barcode</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="fas fa-barcode text-muted"></i></span>
+                  <input type="text"
+                         name="barcode"
+                         id="id_barcode"
+                         class="form-control"
+                         value="{{ form.barcode.value|default:'' }}"
+                         placeholder="Scan kódigu barcode ka ketik manual...">
+                </div>
+              </div>
+
+              <hr class="my-4 text-muted opacity-25">
+
+              <!-- Seksaun 2: Presu & Marjen -->
+              <div class="produtu-section-label">Presu Sosa, Marjen & Presu Fa'an</div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label for="id_folin_sosa" class="form-label fw-semibold">
+                    Pressu Sosa <span class="text-danger">*</span>
+                  </label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light fw-bold">$</span>
+                    <input type="number"
+                           step="0.01"
+                           name="folin_sosa"
+                           id="id_folin_sosa"
+                           class="form-control"
+                           value="{{ form.folin_sosa.value|default:'0' }}"
+                           required>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="id_folin_faan" class="form-label fw-semibold">
+                    Pressu Fa'an <span class="text-danger">*</span>
+                  </label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light fw-bold text-success">$</span>
+                    <input type="number"
+                           step="0.01"
+                           name="folin_faan"
+                           id="id_folin_faan"
+                           class="form-control fw-bold text-success bg-light"
+                           value="{{ form.folin_faan.value|default:'0' }}"
+                           readonly
+                           required>
+                  </div>
+                  <div class="form-text">Kalkula automatikamente tuir marjen kategoria.</div>
+                </div>
+              </div>
+
+              <!-- Real-Time Info Box -->
+              <div class="margin-live-box mb-4" id="box-info-margin">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <i class="fas fa-chart-line text-success"></i>
+                  <strong class="small text-dark">Real-Time Margin & Lukru Estimadu</strong>
+                </div>
+                <div class="row g-2">
+                  <div class="col-sm-6">
+                    <div class="margin-metric-pill">
+                      <div class="small text-muted">Marjen Ativu</div>
+                      <div class="fw-bold text-dark fs-6"><span id="text-persen">20</span>%</div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="margin-metric-pill">
+                      <div class="small text-muted">Estimasaun Lukru / Unidade</div>
+                      <div class="fw-bold text-success fs-6">$<span id="text-profit">0.00</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <hr class="my-4 text-muted opacity-25">
+
+              <!-- Seksaun 3: Stok & Foto -->
+              <div class="produtu-section-label">Stok & Imajen Produtu</div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label for="id_stok_agora" class="form-label fw-semibold">
+                    Stock Agora <span class="text-danger">*</span>
+                  </label>
+                  <input type="number"
+                         name="stok_agora"
+                         id="id_stok_agora"
+                         class="form-control"
+                         value="{{ form.stok_agora.value|default:'0' }}"
+                         required>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="id_stok_minimum" class="form-label fw-semibold">
+                    Stock Minimum <span class="text-danger">*</span>
+                  </label>
+                  <input type="number"
+                         name="stok_minimum"
+                         id="id_stok_minimum"
+                         class="form-control"
+                         value="{{ form.stok_minimum.value|default:'20' }}"
+                         required>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label for="id_foto" class="form-label fw-semibold">Foto Produtu</label>
+                <input type="file" name="foto" class="form-control" id="id_foto" accept="image/*">
+                <div id="fotoPreviewWrap" class="mt-3 d-none">
+                  <img id="fotoPreviewImg"
+                       src=""
+                       alt="Preview Foto"
+                       style="width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 1px solid #cbd5e1;">
+                </div>
+              </div>
+
+              <!-- Tombol Aksi -->
+              <div class="d-flex flex-wrap justify-content-end gap-2 pt-2">
+                <a href="javascript:history.back()" class="btn btn-light border px-4 py-2 rounded-3">
+                  <i class="fas fa-arrow-left me-1"></i> Kansela
+                </a>
+                <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold rounded-3 shadow-sm">
+                  <i class="fas fa-save me-1"></i> {{ btn|default:"Rai" }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kolom Panduan Samping -->
+      <div class="col-lg-4">
+        <div class="card produtu-side-card">
+          <div class="card-body p-4">
+            <div class="mb-3">
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2">
+                <i class="fas fa-circle-info me-1"></i> Matadalan Produtu
+              </span>
+            </div>
+
+            <p class="small text-muted mb-4">
+              Dadus produtu ne'ebé loloos ajuda prosesu sosa, fa'an iha POS, no kontrolu restock.
+            </p>
+
+            <div class="d-flex gap-3 mb-3">
+              <div class="produtu-side-pill"><i class="fas fa-calculator"></i></div>
+              <div class="small">
+                <div class="fw-bold text-dark">Presu Fa'an Automátiku</div>
+                <div class="text-muted">Surat husi pressu sosa no persentajen marjen kategoria.</div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-3 mb-3">
+              <div class="produtu-side-pill"><i class="fas fa-bell"></i></div>
+              <div class="small">
+                <div class="fw-bold text-dark">Alerta Stock Mínimu</div>
+                <div class="text-muted">Determina bainhira produtu presiza halo restock.</div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-3">
+              <div class="produtu-side-pill"><i class="fas fa-barcode"></i></div>
+              <div class="small">
+                <div class="fw-bold text-dark">Kódigu Barcode</div>
+                <div class="text-muted">Acelera prosesu scan sasan iha kasir.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
 
 <!-- ========================================== -->
 <!-- SCRIPT JAVASCRIPT LOGIKA DATABASE MARGIN   -->
@@ -128,11 +275,14 @@ document.addEventListener("DOMContentLoaded", function() {
     const selectKategoria = document.querySelector("#id_kategoria");
     const inputFolinSosa = document.querySelector("#id_folin_sosa");
     const inputFolinFaan = document.querySelector("#id_folin_faan");
-    
+    const inputFoto = document.querySelector("#id_foto");
+    const fotoPreviewWrap = document.getElementById("fotoPreviewWrap");
+    const fotoPreviewImg = document.getElementById("fotoPreviewImg");
+
     const textPersen = document.getElementById("text-persen");
     const textProfit = document.getElementById("text-profit");
 
-    // 🚀 Pemetaan ID Kategori langsung ke persentase margin dari database Django
+    // Pemetaan ID Kategori langsung ke persentase margin dari database Django
     const marginKategoriDatabase = {
         {% for kat in form.fields.kategoria.queryset %}
             "{{ kat.id }}": {{ kat.persen_margin|default:20 }},
@@ -174,6 +324,23 @@ document.addEventListener("DOMContentLoaded", function() {
     }
     if (selectKategoria) {
         selectKategoria.addEventListener("change", hitungHargaJualOtomatis);
+    }
+
+    // Pratinjau foto saat file gambar dipilih
+    if (inputFoto && fotoPreviewWrap && fotoPreviewImg) {
+        inputFoto.addEventListener("change", function() {
+            const file = inputFoto.files && inputFoto.files[0];
+            if (!file) {
+                fotoPreviewWrap.classList.add("d-none");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                fotoPreviewImg.src = e.target.result;
+                fotoPreviewWrap.classList.remove("d-none");
+            };
+            reader.readAsDataURL(file);
+        });
     }
 
     // Jalankan kalkulasi otomatis saat halaman pertama kali dibuka

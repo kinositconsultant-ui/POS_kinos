@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid px-4 py-4">
+  <!-- Breadcrumb & Top Bar -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <div class="text-uppercase small fw-bold text-primary mb-1" style="letter-spacing: 0.08em;">
+        <i class="fas fa-user-shield me-1"></i> System Administration
+      </div>
+      <h3 class="fw-bold mb-1">
+        {% if edit_user %}
+          Edita Konta Utilizadór: <span class="text-primary">{{ edit_user.username }}</span>
+        {% else %}
+          Kria Konta Utilizadór
+        {% endif %}
+      </h3>
+      <ol class="breadcrumb mb-0 small">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'account:user_list' %}" class="text-decoration-none">Utilizadór</a></li>
+        <li class="breadcrumb-item active">{% if edit_user %}Edita{% else %}Kria Foun{% endif %}</li>
+      </ol>
+    </div>
+
+    <a href="{% url 'account:user_list' %}" class="btn btn-outline-secondary px-3 rounded-3">
+      <i class="fas fa-arrow-left me-1"></i> Fila ba lista
+    </a>
+  </div>
+
+  <!-- Alert Messages -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+        <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %} me-2"></i>
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="row g-4 align-items-start">
+    <!-- Kolom Utama Form -->
+    <div class="col-lg-8">
+      <div class="card form-shell-card">
+        <div class="form-hero-header d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-1 fw-bold">
+              <i class="fas {% if edit_user %}fa-user-pen{% else %}fa-user-plus{% endif %} me-2"></i>
+              {% if edit_user %}Atualiza Informasaun Konta{% else %}Informasaun Konta Foun{% endif %}
+            </h5>
+            <div class="small text-white-50">
+              Prienxe kampu sira ne'ebé presiza ho loloos tuir funsaun utilizadór.
+            </div>
+          </div>
+          {% if edit_user %}
+            <span class="badge {% if edit_user.is_active %}bg-success{% else %}bg-danger{% endif %} px-3 py-2 rounded-pill">
+              {% if edit_user.is_active %}Aktivo{% else %}La-Aktivo{% endif %}
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="card-body p-4 p-md-5 bg-white">
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-section-title">Dadus Identidade & Login</div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label for="id_username" class="form-label fw-semibold">
+                  Username <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="fas fa-user text-muted"></i></span>
+                  <input type="text"
+                         name="username"
+                         id="id_username"
+                         class="form-control"
+                         maxlength="150"
+                         autocomplete="username"
+                         placeholder="Ez: joao.silva"
+                         value="{% if request.POST.username %}{{ request.POST.username }}{% elif edit_user %}{{ edit_user.username }}{% endif %}"
+                         required>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="id_email" class="form-label fw-semibold">Email</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="fas fa-envelope text-muted"></i></span>
+                  <input type="email"
+                         name="email"
+                         id="id_email"
+                         class="form-control"
+                         placeholder="Ez: joao@exemplo.tl"
+                         value="{% if request.POST.email %}{{ request.POST.email }}{% elif edit_user %}{{ edit_user.email|default:'' }}{% endif %}">
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="id_password" class="form-label fw-semibold">
+                Password {% if not edit_user %}<span class="text-danger">*</span>{% endif %}
+              </label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fas fa-lock text-muted"></i></span>
+                <input type="password"
+                       name="password"
+                       id="id_password"
+                       class="form-control"
+                       minlength="8"
+                       autocomplete="new-password"
+                       placeholder="{% if edit_user %}Husik mamuk se password nafatin...{% else %}Hatama password (mínimu karakter 8)...{% endif %}"
+                       {% if not edit_user %}required{% endif %}>
+                <button class="btn btn-outline-secondary" type="button" id="togglePasswordBtn" aria-label="Toggle password visibility">
+                  <i class="fas fa-eye" id="togglePasswordIcon"></i>
+                </button>
+              </div>
+              <div class="form-text">
+                {% if edit_user %}
+                  Husik mamuk bainhira lakohi troka password atuál.
+                {% else %}
+                  Uza password forte ne'ebé kombinasaun letra no númeru.
+                {% endif %}
+              </div>
+            </div>
+
+            <hr class="my-4 text-muted opacity-25">
+            <div class="form-section-title">Role & Asesu Sistema</div>
+
+            <div class="mb-4">
+              <label for="id_role" class="form-label fw-semibold">
+                Role Utilizadór <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fas fa-id-badge text-muted"></i></span>
+                <select name="role_id" id="id_role" class="form-select" required>
+                  <option value="">-- Hili Role --</option>
+                  {% for role in roles %}
+                    <option value="{{ role.id }}"
+                      {% if request.POST.role_id %}
+                        {% if request.POST.role_id == role.id|stringformat:"s" %}selected{% endif %}
+                      {% elif selected_role_id %}
+                        {% if selected_role_id == role.id|stringformat:"s" %}selected{% endif %}
+                      {% elif edit_user and role in edit_user.groups.all %}
+                        selected
+                      {% endif %}>
+                      {{ role.name }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-3 bg-light border mb-4">
+              <div class="form-check mb-0">
+                <input type="checkbox"
+                       name="is_staff"
+                       id="id_is_staff"
+                       value="1"
+                       class="form-check-input"
+                       {% if request.POST %}
+                         {% if request.POST.is_staff %}checked{% endif %}
+                       {% elif edit_user and edit_user.is_staff %}
+                         checked
+                       {% endif %}>
+                <label for="id_is_staff" class="form-check-label fw-semibold text-dark">
+                  Permite asesu ba Django Admin site (Is staff)
+                </label>
+                <div class="form-text mt-1 mb-0">
+                  Ativa opsaun ne'e de'it ba utilizadór ne'ebé presiza asesu painel administrasaun Django.
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 pt-2">
+              <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold rounded-3">
+                <i class="fas fa-save me-1"></i>
+                {% if edit_user %}Rai Alterasaun{% else %}Kria Konta{% endif %}
+              </button>
+              <a href="{% url 'account:user_list' %}" class="btn btn-light border px-4 py-2 rounded-3">
+                Kansela
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kolom Panduan Keamanan -->
+    <div class="col-lg-4">
+      <div class="card security-card shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2">
+              <i class="fas fa-shield-halved me-1"></i> Seguransa Konta
+            </span>
+          </div>
+
+          <p class="small text-muted mb-4">
+            Atribuisaun role no asesu utilizadór tenke tuir responsabilidade kada funsionáriu iha loja/organizasaun.
+          </p>
+
+          <div class="d-flex gap-3 mb-3">
+            <div class="security-pill"><i class="fas fa-user-check"></i></div>
+            <div class="small">
+              <div class="fw-bold text-dark">Username Úniku</div>
+              <div class="text-muted">Uza username ida-idak ba kada utilizadór atu rejistu atividade sai klaru.</div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-3 mb-3">
+            <div class="security-pill"><i class="fas fa-user-tag"></i></div>
+            <div class="small">
+              <div class="fw-bold text-dark">Prinsípiu Asesu Mínimu</div>
+              <div class="text-muted">Hili role tuir knaar (ez: Kasir, Inventáriu, Admin) hodi evita asesu la presiza.</div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-3">
+            <div class="security-pill"><i class="fas fa-key"></i></div>
+            <div class="small">
+              <div class="fw-bold text-dark">Password Forte</div>
+              <div class="text-muted">Uza password ne'ebé seguru no la fahe ho ema seluk.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const toggleBtn = document.getElementById("togglePasswordBtn");
+    const passwordInput = document.getElementById("id_password");
+    const toggleIcon = document.getElementById("togglePasswordIcon");
+
+    if (toggleBtn && passwordInput && toggleIcon) {
+      toggleBtn.addEventListener("click", function () {
+        const isPassword = passwordInput.type === "password";
+        passwordInput.type = isPassword ? "text" : "password";
+        toggleIcon.classList.toggle("fa-eye", !isPassword);
+        toggleIcon.classList.toggle("fa-eye-slash", isPassword);
+      });
+    }
+  });
+</script>
+{% endblock %}

@@ -1,8 +1,15 @@
 from django.contrib import admin
-from produtu.models import * # Mengambil master produk dari app produtu
+
+from produtu.models import *  # Mengambil master produk dari app produtu
+
 from .models import (
-    Fornesedor, PurchaseOrder, PurchaseOrderItem, StockTama, StockSai,
+    Fornesedor,
+    PurchaseOrder,
+    PurchaseOrderItem,
+    StockSai,
+    StockTama,
 )
+
 
 # ==============================================================================
 # 1. MANAGEMENT INLINE
